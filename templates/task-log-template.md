@@ -124,6 +124,11 @@
 Tabla inicialmente vacía; registrar únicamente ejecuciones observadas, con tests,
 exit/status/tiempo disponibles y enlaces a evidencia, nunca filas de ejemplo como resultados.
 
+Para cambios de comportamiento, enlazar el recorrido afectado y su S-xx/UAC
+en la evidencia de la fila. Si ya existe un test que lo cubre, registrar su
+comando. Para una comparación en sombra, anotar los SHAs de base y candidata
+y qué diferencias espera el criterio de aceptación.
+
 ### 💰 Telemetría y Presupuesto Económico de Ejecución
 - Cada métrica usa status/value/source/basis: `measured` requiere fuente real;
   `estimated` requiere fuente y supuestos explícitos; `unavailable` usa valor `null`.

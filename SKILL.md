@@ -8,7 +8,7 @@ description: >
   Enforces Article ARQ-01: Vertical Slices by default, template hygiene (.html embed),
   zero-mock terminal evidence, and minimal indirection. Tool-agnostic.
 author: Gabriel Magallón Sánchez / QuantumEdu (Quantum)
-version: 2.16.0
+version: 2.17.0
 license: Apache-2.0
 sources: [chat]
 aliases: [agente, /q-agent, iniciar agente, dev agent, orchestrator]
@@ -33,7 +33,7 @@ metadata:
     - "skills/q-superagent"
 ---
 
-# q-agent v2.16.0 — Master Project Orchestrator
+# q-agent v2.17.0 — Master Project Orchestrator
 
 > **Filosofía Fundamental:** **CONCEPTS > CODE • DUAL-ENGINE RESILIENCE • MINIMAL INDIRECTION • TERMINAL EVIDENCE GATE • DEPLOY GOVERNANCE • VERTICAL SLICES**  
 > Director de Orquesta Senior (GDE & MVP). Guía Pasos 0–3 (una pregunta por turno), ejecuta Pasos 4–7 bajo **Artículo Constitucional ARQ-01** (Slices ~400 LOC), formaliza el Gate de Despliegue en Paso 8 con firma humana, y canaliza producción en Paso 9.
@@ -115,6 +115,7 @@ Paso 9     ──► BUCLE OPS-TO-ODD (Reproduction-First ante incidentes)
 ### [Paso 6] Dual Verification Gate (Terminal Evidence + Adversarial Review)
 - [ ] **Autonomous E2E**: Follow [Hosted unattended E2E repair](references/unattended-e2e.md). Freeze tests, run real E2E, triage transient flakiness with a single clean rerun (flakes do not consume budget), diagnose deterministic failures and invoke q-ci-fixer for at most TWO total correction rounds per task (initial run + up to two reruns). Persist the shared counter across P06/review/P07; exhausted budget means BLOCKED, never a reset. Si se agota el presupuesto en un worktree aislado, aislar la rama mediante `python3 tools/q-worktree/q_worktree.py quarantine --task TASK-XX --reason "<motivo>"`. Require regressions and independent APPROVED review before completion.
 - [ ] **Fase A (Máquina)**: Compilación, linters, tests reales y smoke HTTP.
+- [ ] **Recorridos de usuario**: Para cambios de comportamiento, verifica los recorridos afectados en la superficie real y vincula sus comandos a los S-xx/UAC. Si el cambio es de alto impacto y hay una versión vigente reproducible, considera un replay aislado de base y candidata. Consulta [Verificación de recorridos](references/user-journey-verification.md).
 - [ ] **Fase A.5 (Spec-Derived Probes & Invariantes)**:
   - Los tests del escritor no bastan por sí solos. La compuerta formula **probes ciegos derivados de `S#`** (casos límite, entradas vacías/malformadas, salidas de error exactas) y verifica **invariantes de estado** (el hash de BD queda idéntico antes y después de comandos rechazados).
   - Ejecutar probes en aislamiento (`mktemp -d` o `.scratch/`) y aportarlos como tests de regresión permanentes a la suite.

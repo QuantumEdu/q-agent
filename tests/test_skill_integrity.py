@@ -38,20 +38,22 @@ class TestSkillIntegrity(unittest.TestCase):
         frontmatter = parts[1]
         self.assertIn("name: q-agent", frontmatter)
         self.assertIn("description:", frontmatter)
-        self.assertIn("version: 2.16.0", frontmatter)
+        self.assertRegex(frontmatter, r"(?m)^version: \d+\.\d+\.\d+$")
 
     def test_version_consistency(self):
         skill_json = json.loads((ROOT_DIR / "skill.json").read_text(encoding="utf-8"))
         skill_md = (ROOT_DIR / "SKILL.md").read_text(encoding="utf-8")
         version = skill_json["version"]
-        self.assertEqual(version, "2.16.0")
+        self.assertRegex(version, r"^\d+\.\d+\.\d+$")
         self.assertIn(f"version: {version}", skill_md)
         self.assertIn(f"# q-agent v{version} —", skill_md)
         readme = (ROOT_DIR / "README.md").read_text(encoding="utf-8")
         self.assertIn(f"package v{version}", readme)
         self.assertIn(f"badge/version-{version}-green.svg", readme)
         changelog = (ROOT_DIR / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn(f"## [{version}] - 2026-11-26", changelog)
+        releases = [line for line in changelog.splitlines() if line.startswith("## [") and " - " in line]
+        self.assertTrue(releases)
+        self.assertTrue(releases[0].startswith(f"## [{version}] - "), releases[0])
         self.assertIn("## [2.12.1] - 2026-11-04", changelog)
 
     def test_audit_manifest_reference_exists(self):

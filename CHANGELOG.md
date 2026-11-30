@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.17.0] - 2026-11-30
+
+### Added
+- P06 links affected user journeys to executable S-xx/UAC acceptance criteria and the existing terminal evidence log. The guided shadow replay compares two isolated local HTTP/SQLite clinic instances while the default repair drill keeps its two reproducible failures.
+- GitHub Actions publishes an advisory PR risk report using `q-merge-gate` and the policy from the PR base. Gate results 0/7/8 appear in the job summary. Execution errors fail the report job.
+
 ### Removed
 - `scripts/audit_api_contracts.js`: the Node copy of the technical audit was not called by `just audit-contracts`, SKILL.md or the README, and still passed contracts on keywords alone. `tools/q-audit-validator/validate_audit.py --mode technical` is now the only implementation.
 
