@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 from urllib.error import HTTPError
-from urllib.request import Request, urlopen
+from urllib.request import ProxyHandler, Request, build_opener
 
 
 CASES = (
@@ -19,6 +19,7 @@ CASES = (
     ('empty slot', 'Patient B', '', 400),
     ('next booking', 'Patient C', '12:00', 201),
 )
+LOCAL_HTTP = build_opener(ProxyHandler({}))
 
 
 @contextmanager
@@ -43,7 +44,7 @@ def book(url, patient, slot):
     request = Request(url, data=json.dumps({'patient': patient, 'slot': slot}).encode(),
                       headers={'Content-Type': 'application/json'})
     try:
-        response = urlopen(request, timeout=3)
+        response = LOCAL_HTTP.open(request, timeout=3)
     except HTTPError as error:
         response = error
     with response:
