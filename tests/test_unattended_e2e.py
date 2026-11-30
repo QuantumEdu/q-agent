@@ -1,4 +1,5 @@
 """Ensure the repair drill exposes actual HTTP defects rather than mocked failures."""
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -24,6 +25,17 @@ class UnattendedDrillTests(unittest.TestCase):
         self.assertRegex(result.stderr, r'test_create .* \.\.\. ok')
         self.assertIn('AssertionError: 201 != 400', result.stderr)
         self.assertIn('AssertionError: 201 != 409', result.stderr)
+
+    def test_shadow_replay_compares_http_and_persisted_bookings(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / 'examples/unattended-e2e/shadow_replay.py')],
+            capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout.splitlines()[-1]), {
+            'base': {'http_matches': 3, 'state_matches': 1, 'rejected_writes': 2},
+            'candidate': {'http_matches': 5, 'state_matches': 5, 'rejected_writes': 0},
+        })
 
 
 if __name__ == '__main__':

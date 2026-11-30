@@ -68,3 +68,37 @@ jobs:
         run: >
           python tools/q-benchmark/benchmark.py --project . --iterations 1
           --json
+
+  pr-risk-report:
+    name: PR Risk Report
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout PR history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python for risk reporting
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+
+      - name: Report merge risk
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Use the detector and policy from the base commit, even if the PR edits them.
+          git checkout --detach "$BASE_SHA"
+          status=0
+          report="$(python tools/q-merge-gate/q_merge_gate.py --base "$BASE_SHA" --head "$HEAD_SHA" --json)" || status=$?
+          case "$status" in
+            0|7|8) ;;
+            *) exit "$status" ;;
+          esac
+          {
+            printf '## PR risk report (advisory)\n\n'
+            printf '%s\n' "$report" | sed 's/^/    /'
+          } >> "$GITHUB_STEP_SUMMARY"

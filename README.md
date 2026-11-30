@@ -1,9 +1,9 @@
 # q-agent — Master Project Orchestrator
-> **Hermetic deployment package v2.16.0 (Dual Engine, Vertical Slices & Wave Execution)** · Tool-agnostic · Greenfield · Brownfield · Fast-Track · Audit
+> **Hermetic deployment package v2.17.0 (Dual Engine, Vertical Slices & Wave Execution)** · Tool-agnostic · Greenfield · Brownfield · Fast-Track · Audit
 
 [![CI Pipeline](https://github.com/QuantumEdu/q-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumEdu/q-agent/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.16.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.17.0-green.svg)](CHANGELOG.md)
 
 ---
 
@@ -38,7 +38,7 @@ Los frameworks contemporáneos de agentes autónomos fallan en producción debid
 
 ### Matriz Comparativa de Capacidades
 
-| Capacidad | GitHub Spec-Kit | OpenSpec | BMAD Method | Superpowers | **q-agent v2.16.0** |
+| Capacidad | GitHub Spec-Kit | OpenSpec | BMAD Method | Superpowers | **q-agent v2.17.0** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Arquitectura de Ejecución** | Cascada BDUF (Riesgo alto de *Context Rot*) | Modular, sin compuertas deterministas | Enjambre conversacional (3x–5x costo tokens) | Prompt chain estático, soporte débil Brownfield | **Director Tier-1 + Workers Tier-2 acotados** |
 | **Aislamiento de Espacio** | Árbol de trabajo local (colisión de ramas) | Checkout manual | Dependiente del harness | Checkout manual | **Git Worktrees Mandatorios (`.q-worktrees/task-<ID>`)** |
@@ -125,12 +125,37 @@ flowchart TD
      * **Fase A (Máquina):** Compilación estricta, tests automatizados, linters y validación estructural de entregables vía `tools/q-inspect/q_inspect.py` (código, documentos `.docx` y hojas de cálculo `.xlsx` sin dependencias externas). Paso consultivo de fuzz: `tools/q-fuzz/q_fuzz.py` intenta romper funciones puras con entradas generadas por semilla (presupuesto fijo, nunca bloqueante por "no encontró nada").
      * **Fase B (Adversarial):** Subagente aislado audita el `git diff` contra ARQ-01 mediante el protocolo *Review Remembers* (`R-01`, `R-02`), exigiendo veredicto `APPROVED`. Si se agota el presupuesto de 2 rondas, la rama se aísla automáticamente a `quarantine/<task_id>`.
    - **Terminal Evidence Gate:** Registro obligatorio de comandos reales, códigos de salida 0 y telemetría de costos/tokens por tarea en la bitácora viva.
+   - **[Recorridos de usuario](references/user-journey-verification.md):** Vincula los caminos críticos de la app a sus S-xx/UAC y a comandos de aceptación reproducibles. Para cambios de alto impacto, usa el [replay en sombra](examples/unattended-e2e/README.md#comparación-en-sombra) como referencia para comparar respuestas y estado de las dos versiones.
    - **Paso 7 Higiene:** Consolidación de nuevos slices en `BLUEPRINT.md`.
 
 4. **Fase IV: Gobernanza de Fusión, Deploy Gate y Operaciones (Pasos 8 y 9):**
    - **Merge Gate Determinista (`q-merge-gate`):** Evalúa el radio de impacto (*blast radius*). Si el cambio supera 500 LOC o toca dominios críticos (`money`, `auth`, esquemas DDL), detiene la automatización y exige aprobación humana (`Exit 7/8`).
    - **Paso 8 Deploy Gate:** Generación de `REVIEW.md` con matriz de evidencia. **Bloqueo absoluto:** Prohibido desplegar a producción sin firma humana explícita.
    - **Paso 9 Bucle Ops-to-ODD:** Los fallos o logs en producción (Sentry/telemetría) se inyectan como tests reproductores en rojo (`RED_FAIL`) antes de autorizar cualquier reparación. Los crashes de `q-fuzz` alimentan el mismo bucle: cada crash se convierte en un test reproductor en ROJO antes del fix.
+
+### Guardrails en cada PR de q-agent
+
+En PR con destino a `main` o `develop`, el job **PR Risk Report** ejecuta
+`q-merge-gate` con el código y la política del commit base y analiza el head
+del PR. El resumen de GitHub Actions indica si procede (0), requiere
+aprobación (7) o requiere una acción humana (8). Los tres resultados son
+informativos para CI. Un error del detector hace fallar el job.
+
+En GitHub, configura la protección de cada rama activa para exigir los cuatro
+checks **Test & Integrity (Python 3.10–3.13)** y la aprobación de los
+[propietarios del código](.github/CODEOWNERS), según corresponda. Verifica que
+un PR con un check fallido o con aprobación requerida pendiente no pueda
+fusionarse. La autorización de P08 sigue siendo parte del flujo de q-agent.
+
+### Catálogo y contexto de datos
+
+Si un proyecto ya usa [Backstage](https://backstage.io/docs/features/software-catalog/descriptor-format/),
+su catálogo puede servir de evidencia de inventario para Plan B/C. En Plan A,
+puede publicarse un descriptor después de aprobar el diseño si el catálogo
+forma parte del alcance. Para preguntas recurrentes sobre datos, evalúa
+[NVIDIA Auto-Ontology](https://github.com/NVIDIA/auto-ontology) como fuente
+opcional de lectura. Para clasificar memorias en SkillVault, empieza por sus
+etiquetas y relaciones existentes.
 
 ---
 

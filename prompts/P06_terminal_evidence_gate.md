@@ -54,6 +54,12 @@ Si la tarea incluye un endpoint o fragmento de vista (HTMX/HTML):
 - Verificar que los headers de respuesta sean correctos (`Content-Type: text/html; charset=utf-8`).
 - Verificar que el fragmento HTML contenga los elementos de interfaz requeridos por el `UAC`.
 
+Si cambia el comportamiento que usa una persona o cliente de la app, ejecuta los
+[recorridos afectados](../references/user-journey-verification.md) y registra el
+comando y el resultado para su S-xx/UAC. Reutiliza las pruebas que ya ejercitan
+ese recorrido. En cambios de alto impacto, la misma guía permite comparar base y
+candidata en aislamiento.
+
 #### A.4 Manifiesto de Entregables, Grounding Empírico e Higiene de Sandbox
 Si la tarea especifica múltiples artefactos o reportes:
 - Ejecutar el linter estructural oficial para verificar que existan, no pesen 0 bytes y no contengan placeholders vacíos (`TODO`, `NaN`, tablas sin datos, incluyendo documentos OpenXML `.docx` íntegros zero-dep):
