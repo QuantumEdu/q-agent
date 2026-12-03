@@ -285,7 +285,8 @@ class Tasks:
                             os.killpg(child.pid, signal.SIGKILL)
                             child.wait()
                     exit_code = child.wait()
-                    child.stdout.close()
+                    if child.stdout is not None:
+                        child.stdout.close()
         process_closed = child is None
         if child is not None:
             saved = self.db.execute('SELECT process_identity FROM attempts WHERE request_id=?', (request_id,)).fetchone()[0]

@@ -109,6 +109,47 @@ class TestQDriftCLI(unittest.TestCase):
             proc = run_cli("--root", tmp, "--json")
             self.assertEqual(proc.returncode, 0)
 
+    def test_check_cli_detects_unknown_flag_and_accepts_known(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = build_tree(tmp, [
+                "Run `python3 tools/q-sample/sample.py --known-flag --ghost-flag`.",
+            ], extra_files=["tools/q-sample/sample.py"])
+            (base / "tools" / "q-sample" / "sample.py").write_text(
+                "import argparse\np = argparse.ArgumentParser()\np.add_argument('--known-flag')\n",
+                encoding="utf-8",
+            )
+            # Without --check-cli, existing behavior stays green
+            default_proc = run_cli("--root", tmp, "--json")
+            self.assertEqual(default_proc.returncode, 0)
+
+            # With --check-cli, --ghost-flag is flagged
+            cli_proc = run_cli("--root", tmp, "--check-cli", "--json")
+            self.assertEqual(cli_proc.returncode, 2)
+            report = json.loads(cli_proc.stdout)
+            self.assertEqual(report["drift_found"], 1)
+            self.assertEqual(report["findings"][0]["kind"], "unknown-cli-flag")
+            self.assertIn("--ghost-flag", report["findings"][0]["reference"])
+
+    def test_check_schema_detects_unknown_key_and_accepts_valid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = build_tree(tmp, [
+                "Valid: `merge_gate.max_loc`. Drifted: `merge_gate.nonexistent_knob`.",
+            ])
+            (base / "templates").mkdir(parents=True, exist_ok=True)
+            (base / "templates" / "q-agent.json").write_text(
+                json.dumps({"merge_gate": {"max_loc": 500}}),
+                encoding="utf-8",
+            )
+            # Opt-in only: default mode ignores schema keys
+            self.assertEqual(run_cli("--root", tmp, "--json").returncode, 0)
+
+            schema_proc = run_cli("--root", tmp, "--check-schema", "--json")
+            self.assertEqual(schema_proc.returncode, 2)
+            report = json.loads(schema_proc.stdout)
+            self.assertEqual(report["drift_found"], 1)
+            self.assertEqual(report["findings"][0]["kind"], "unknown-schema-key")
+            self.assertEqual(report["findings"][0]["reference"], "merge_gate.nonexistent_knob")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "q-agent"
+version = "2.17.1"
+description = "Master project orchestrator featuring Dual Engine, Article ARQ-01 Vertical Slices, Terminal Evidence Gate, Isolated Adversarial Review, Git Worktrees, Deterministic Merge Policy Gate, Deploy Gate, and Zero-Node Visual Cockpit."
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = []
+authors = [
+    { name = "Gabriel Magallón Sánchez / QuantumEdu (Quantum)" }
+]
+
+[project.urls]
+Homepage = "https://github.com/QuantumEdu/q-agent"
+Repository = "https://github.com/QuantumEdu/q-agent"
+
+[tool.setuptools]
+py-modules = []

@@ -143,11 +143,11 @@ def supervise(command, lease_fd, receipt, token):
         os.fsync(directory)
     finally:
         os.close(directory)
-    signum = stopped[0] if stopped else -leader_exit if leader_exit < 0 else None
-    if signum:
-        if signum not in (signal.SIGKILL, signal.SIGSTOP):
-            signal.signal(signum, signal.SIG_DFL)
-        os.kill(os.getpid(), signum)
+    exit_signum: int | None = int(stopped[0]) if stopped else -leader_exit if leader_exit < 0 else None
+    if exit_signum:
+        if exit_signum not in (signal.SIGKILL, signal.SIGSTOP):
+            signal.signal(exit_signum, signal.SIG_DFL)
+        os.kill(os.getpid(), exit_signum)
     return leader_exit
 
 
