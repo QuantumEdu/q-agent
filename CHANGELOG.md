@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.19.0] - 2026-12-03
+
+### Added
+- `q-hashline` annotates text with line-content anchors, verifies existing anchors, and applies edits atomically. Stale or conflicting anchors fail without changing the file.
+- `q-drift --check-cli --check-schema` can check documented Python CLI flags and configuration paths against the source and `templates/q-agent.json`. These checks are opt-in, advisory, and do not edit project files.
+- The Ticket Store pilot solution provides a worked example alongside its evaluation materials.
+
+### Changed
+- The cockpit and technical audit validator were split into smaller modules. Regression coverage includes stale edit anchors and CLI/configuration drift.
+- Cursor runtime links, example-driven onboarding, executable journey checks, and advisory PR risk reports are included in this public release; see the 2.17.x entries below for details.
+
 ## [2.17.1] - 2026-12-02
 
 ### Added
