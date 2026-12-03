@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # ==============================================================================
 # q-agent Universal Runtime Linker
-# Links this canonical repository into AGY, Codex, Pi, Claude Code, OpenCode, and GitHub Copilot.
+# Links this canonical repository into AGY, Codex, Pi, Claude Code, OpenCode, GitHub Copilot, and Cursor.
 # Single Source of Truth architecture: updates via `git pull` propagate instantly.
 # ==============================================================================
 set -euo pipefail
@@ -27,6 +27,7 @@ RUNTIMES=(
     "GitHub Copilot|${HOME}/.copilot|${HOME}/.copilot/skills/q-agent"
     "Gentle AI (Agent System)|${HOME}/.agents|${HOME}/.agents/skills/q-agent"
     "Hermes Agent|${HOME}/.hermes|${HOME}/.hermes/skills/q-agent"
+    "Cursor|${HOME}/.cursor|${HOME}/.cursor/skills/q-agent"
 )
 
 usage() {

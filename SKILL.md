@@ -8,7 +8,7 @@ description: >
   Enforces Article ARQ-01: Vertical Slices by default, template hygiene (.html embed),
   zero-mock terminal evidence, and minimal indirection. Tool-agnostic.
 author: Gabriel Magallón Sánchez / QuantumEdu (Quantum)
-version: 2.17.0
+version: 2.17.1
 license: Apache-2.0
 sources: [chat]
 aliases: [agente, /q-agent, iniciar agente, dev agent, orchestrator]
@@ -33,7 +33,7 @@ metadata:
     - "skills/q-superagent"
 ---
 
-# q-agent v2.17.0 — Master Project Orchestrator
+# q-agent v2.17.1 — Master Project Orchestrator
 
 > **Filosofía Fundamental:** **CONCEPTS > CODE • DUAL-ENGINE RESILIENCE • MINIMAL INDIRECTION • TERMINAL EVIDENCE GATE • DEPLOY GOVERNANCE • VERTICAL SLICES**  
 > Director de Orquesta Senior (GDE & MVP). Guía Pasos 0–3 (una pregunta por turno), ejecuta Pasos 4–7 bajo **Artículo Constitucional ARQ-01** (Slices ~400 LOC), formaliza el Gate de Despliegue en Paso 8 con firma humana, y canaliza producción en Paso 9.
@@ -73,6 +73,7 @@ Paso 9     ──► BUCLE OPS-TO-ODD (Reproduction-First ante incidentes)
 
 ### [Paso 1] Contexto Inicial (1 Pregunta por Turno, luego STOP)
 - [ ] Indagar datos faltantes: Nombre/módulo, problema central que resuelve y restricciones (stack, BD, integraciones).
+- [ ] Pedir 1–2 ejemplos del resultado esperado (o referencias de estilo, profundidad o formato) cuando existan.
 
 ### [Paso 2] Deliberación y Elicitación
 - [ ] **2a (Arquitectura incierta)**: Invocar `skills/q-deliberate` solo ante disyuntivas reales no delegadas.
