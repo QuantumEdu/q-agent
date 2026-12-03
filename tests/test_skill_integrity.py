@@ -163,6 +163,13 @@ class TestSkillIntegrity(unittest.TestCase):
         self.assertIn("${HOME}/.agents/skills/q-agent", content)
         self.assertIn("${HOME}/.local/bin/q-agent", content)
 
+    def test_install_script_runtimes_include_cursor(self):
+        install_sh_path = ROOT_DIR / "install.sh"
+        self.assertTrue(install_sh_path.exists(), "install.sh must exist in project root")
+        content = install_sh_path.read_text(encoding="utf-8")
+        self.assertIn("Cursor", content)
+        self.assertIn("${HOME}/.cursor/skills/q-agent", content)
+
     def test_all_skills_respect_200_line_budget(self):
         root_skill = ROOT_DIR / "SKILL.md"
         lines = len(root_skill.read_text(encoding="utf-8").splitlines())

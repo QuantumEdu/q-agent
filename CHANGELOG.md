@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.17.1] - 2026-12-02
+
+### Added
+- `install.sh` links q-agent into Cursor (`~/.cursor/skills/q-agent`), alongside the existing runtimes.
+- SKILL.md Paso 1 now asks for 1–2 examples of the expected result (or style, depth or format references) when they exist, so the onboarding output format is agreed instead of guessed.
+
 ## [2.17.0] - 2026-11-30
 
 ### Added
