@@ -127,7 +127,129 @@ def collect_docs(root, extra_docs):
     return docs
 
 
-def run_drift(root, extra_docs):
+CLI_CMD_RE = re.compile(r"\bpython3?[ \t]+(tools/[A-Za-z0-9_.\-/]+\.py)[ \t]+([^\n#;&|>]+)")
+LONG_FLAG_RE = re.compile(r"--[a-zA-Z][a-zA-Z0-9-]*")
+SCHEMA_TOP_SECTIONS = (
+    "runtime",
+    "execution_authority",
+    "workspace",
+    "quality_gates",
+    "merge_gate",
+    "models",
+    "observability",
+    "context_retrieval",
+    "integrations",
+    "audit",
+    "guardrails",
+)
+
+
+def _collect_tool_flags(script_path: Path) -> set[str]:
+    """Collect all --flag tokens defined across a tool script and its sibling .py files."""
+    flags: set[str] = {"--help"}
+    candidates = [script_path]
+    if script_path.parent.is_dir():
+        candidates.extend(sorted(script_path.parent.glob("*.py")))
+    for py_file in dict.fromkeys(candidates):
+        try:
+            src = py_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        flags.update(LONG_FLAG_RE.findall(src))
+    return flags
+
+
+def check_cli_flags(doc_path: Path, root: Path) -> list[dict[str, str]]:
+    """Verify --flags used in documented `python3 tools/.../*.py` commands exist in code."""
+    findings: list[dict[str, str]] = []
+    try:
+        text = doc_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return findings
+
+    tool_flags_cache: dict[Path, set[str]] = {}
+    seen_pairs: set[tuple[str, str]] = set()
+    for match in CLI_CMD_RE.finditer(text):
+        rel_script, arg_str = match.group(1), match.group(2)
+        script_path = root / rel_script
+        if not script_path.is_file():
+            continue
+        if script_path not in tool_flags_cache:
+            tool_flags_cache[script_path] = _collect_tool_flags(script_path)
+        known_flags = tool_flags_cache[script_path]
+        for flag in LONG_FLAG_RE.findall(arg_str):
+            pair = (rel_script, flag)
+            if pair in seen_pairs:
+                continue
+            seen_pairs.add(pair)
+            if flag not in known_flags:
+                findings.append({
+                    "doc": str(doc_path),
+                    "reference": f"{rel_script} {flag}",
+                    "kind": "unknown-cli-flag",
+                    "detail": f"flag {flag} documented in {doc_path.name} not found in {rel_script}",
+                })
+    return findings
+
+
+def _flatten_schema_keys(data: object, prefix: str = "") -> set[str]:
+    """Flatten nested JSON object keys into dot-separated paths."""
+    keys: set[str] = set()
+    if isinstance(data, dict):
+        for key, value in data.items():
+            if not isinstance(key, str) or key.startswith("$"):
+                continue
+            full = f"{prefix}.{key}" if prefix else key
+            keys.add(full)
+            keys.update(_flatten_schema_keys(value, full))
+    return keys
+
+
+def check_schema_sync(
+    doc_path: Path, root: Path, schema_path: Path | None = None
+) -> list[dict[str, str]]:
+    """Verify documented `.q-agent.json` dot-paths against templates/q-agent.json."""
+    findings: list[dict[str, str]] = []
+    target_schema = schema_path or (root / "templates" / "q-agent.json")
+    if not target_schema.is_file():
+        return findings
+    try:
+        schema_data = json.loads(target_schema.read_text(encoding="utf-8"))
+        text = doc_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return findings
+
+    valid_keys = _flatten_schema_keys(schema_data)
+    section_re = re.compile(
+        r"\b(" + "|".join(SCHEMA_TOP_SECTIONS) + r")(?:\.[a-zA-Z_][a-zA-Z0-9_]*)+"
+    )
+    seen: set[str] = set()
+    for code_span in CODE_RE.findall(text):
+        for match in section_re.finditer(code_span):
+            dot_path = match.group(0)
+            if dot_path in seen:
+                continue
+            seen.add(dot_path)
+            if dot_path not in valid_keys:
+                findings.append({
+                    "doc": str(doc_path),
+                    "reference": dot_path,
+                    "kind": "unknown-schema-key",
+                    "detail": (
+                        f"schema key '{dot_path}' documented in {doc_path.name} "
+                        f"not found in {target_schema.name}"
+                    ),
+                })
+    return findings
+
+
+def run_drift(
+    root,
+    extra_docs,
+    check_cli: bool = False,
+    check_schema: bool = False,
+    schema_path: Path | None = None,
+):
     """Run the drift check. Returns the report dict."""
     root = Path(root).resolve()
     try:
@@ -149,6 +271,10 @@ def run_drift(root, extra_docs):
         references_checked += len(extract_references(
             doc.read_text(encoding="utf-8", errors="replace")))
         findings.extend(doc_findings)
+        if check_cli:
+            findings.extend(check_cli_flags(doc, root))
+        if check_schema:
+            findings.extend(check_schema_sync(doc, root, schema_path=schema_path))
     return {
         "tool": "q-drift",
         "root": str(root),
@@ -168,11 +294,24 @@ def main(argv=None):
                         help="Repo root (default: current directory)")
     parser.add_argument("--docs", nargs="*", default=[],
                         help="Doc files/dirs to check (default: BLUEPRINT.md + docs/designs/*.md)")
+    parser.add_argument("--check-cli", action="store_true",
+                        help="Also verify documented --flags on python3 tools/.../*.py commands")
+    parser.add_argument("--check-schema", action="store_true",
+                        help="Also verify documented .q-agent.json dot-paths against templates/q-agent.json")
+    parser.add_argument("--schema", default=None,
+                        help="Optional path to q-agent.json schema template for --check-schema")
     parser.add_argument("--json", action="store_true",
                         help="Output machine-readable JSON")
     args = parser.parse_args(argv)
 
-    report = run_drift(args.root, args.docs)
+    schema_path = Path(args.schema) if args.schema else None
+    report = run_drift(
+        args.root,
+        args.docs,
+        check_cli=args.check_cli,
+        check_schema=args.check_schema,
+        schema_path=schema_path,
+    )
     if "error" in report:
         print(f"Error: {report['error']}", file=sys.stderr)
         return 1

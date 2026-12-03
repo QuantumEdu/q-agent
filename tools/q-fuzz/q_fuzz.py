@@ -56,6 +56,8 @@ def _load_merge_gate():
     """Load tools/q-merge-gate/q_merge_gate.py without a package import."""
     path = REPO_ROOT / "tools" / "q-merge-gate" / "q_merge_gate.py"
     spec = importlib.util.spec_from_file_location("q_merge_gate_fuzz", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"Could not load module spec from {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -165,7 +167,9 @@ def write_repro(repro_dir, target_name, signature, crashing_input, func_ref):
     return path
 
 
-TARGETS = {
+from typing import Any
+
+TARGETS: dict[str, dict[str, Any]] = {
     "merge-gate-shortstat": {
         "description": "parse_shortstat() from tools/q-merge-gate: git --shortstat parser. Pure function; invariant: returns (added, deleted) non-negative ints and never raises.",
         "loader": _load_merge_gate,

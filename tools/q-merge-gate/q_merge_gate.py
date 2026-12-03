@@ -99,7 +99,7 @@ def parse_unified_diff(diff_text):
 
     Pure function: deleted files keep their ``a/`` path, renames use the new path.
     """
-    changes = {}
+    changes: dict[str, list[str]] = {}
     current = None
     old_path = None
     for line in (diff_text or "").splitlines():
@@ -244,7 +244,7 @@ def _first_match(patterns, text):
 
 def match_paths(changed_files, patterns):
     """Return {category: [path, ...]} for paths matching each category's patterns."""
-    matched = {category: [] for category in CATEGORIES}
+    matched: dict[str, list[str]] = {category: [] for category in CATEGORIES}
     for path in changed_files:
         path_lower = path.lower()
         for category in CATEGORIES:
@@ -255,7 +255,7 @@ def match_paths(changed_files, patterns):
 
 def scan_content(changes, content_patterns, exclude):
     """Return {category: [path, ...]} for files whose changed lines match content patterns."""
-    matched = {category: [] for category in CATEGORIES}
+    matched: dict[str, list[str]] = {category: [] for category in CATEGORIES}
     for path, lines in changes.items():
         if _first_match(exclude, path.lower()):
             continue
@@ -306,7 +306,7 @@ def analyze_diff(base="main", head="HEAD", max_loc=500, cwd=None, config_path=No
     total_loc = added + deleted
 
     path_findings = match_paths(changed_files, policy["patterns"])
-    content_findings = {category: [] for category in CATEGORIES}
+    content_findings: dict[str, list[str]] = {category: [] for category in CATEGORIES}
     if scan:
         code, diff_text, err = _git_diff(
             ["-U0", "--no-color", "--no-ext-diff", "--src-prefix=a/", "--dst-prefix=b/"], base, head, cwd

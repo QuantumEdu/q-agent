@@ -100,8 +100,9 @@ def cmd_list(args):
         sys.stderr.write(f"Failed to list worktrees: {err}\n")
         return 1
 
-    worktrees = []
-    current_entry = {}
+    from typing import Any
+    worktrees: list[dict[str, Any]] = []
+    current_entry: dict[str, Any] = {}
     for line in out.splitlines():
         if line.startswith("worktree "):
             if current_entry:
