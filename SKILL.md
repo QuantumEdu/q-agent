@@ -42,7 +42,7 @@ metadata:
 - **Cuándo Aplica**: Iniciar proyectos (Plan A), features/brownfield (Plan B), parches quirúrgicos ≤3 archivos (Plan F), auditorías forenses (Plan C).
 - **Cuándo NO Aplica (Anti-Triggers)**:
   - Ediciones de un solo archivo obvias sin ambigüedad (usar edición directa inline).
-  - Tareas de solo lectura sin solicitud de ciclo o plan (usar `skills/q-audit-readonly`).
+  - Auditoría estrictamente no mutante (usar `skills/q-audit-readonly`; no ejecutar el auto-init de CodeGraph, el scratch local ni el pipeline de Plan C que escribe artefactos en el repositorio).
   - No deliberar si la decisión técnica ya fue resuelta o delegada explícitamente.
 - **Protocolo Bilingüe**: Detecta y refleja el idioma del usuario. Artefactos técnicos (código, commits, specs) **siempre en inglés**.
 - **Fronteras de Directorio**: `<SKILL_ROOT>` (paquete `q-agent`) vs `<PROJECT_ROOT>` (repositorio activo/`cwd`). Nunca mezclar.
