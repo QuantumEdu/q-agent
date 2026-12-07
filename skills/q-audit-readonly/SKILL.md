@@ -31,7 +31,7 @@ metadata:
 2. **CodeGraph primero, sin inicialización**: Usar un índice existente solo si la consulta no requiere escrituras en el origen. Si no existe, está desactualizado o el proveedor no puede consultarlo sin escribir, hacer una búsqueda textual acotada e indicar la limitación.
 3. **Tolerancia Cero a Mocks (Anti-Mocking)**: Ninguna tarea finalizada puede depender de datos simulados o stubs no autorizados (clasificado como `❌ Gap P0`).
 4. **Citación Explícita de Claves Primarias**: Toda evidencia extraída de tablas de base de datos o incidencias debe citar obligatoriamente la clave primaria formal (`<tabla>.<pk> = <id>`) además de los campos semánticos.
-5. **Anclaje de Taxonomías y Estándares**: En reportes de ciberseguridad, riesgos o auditoría, fijar explícitamente la taxonomía canónica y su versión (ej. MITRE ATT&CK v14, OWASP Top 10 2021), prohibiendo categorizaciones ambiguas.
+5. **Anclaje de Taxonomías y Estándares**: En reportes de ciberseguridad, riesgos o auditoría, fijar explícitamente la taxonomía canónica y su versión (ej. MITRE ATT&CK v14, OWASP Top 10:2025), prohibiendo categorizaciones ambiguas. Nunca concluir "es seguro"; declarar alcance verificado y áreas inalcanzables.
 6. **Jerarquía Estricta de Verdad**: Los registros empíricos en base de datos y logs locales tienen prioridad absoluta; nunca sobreescribir ni contradecir hallazgos empíricos basándose en memoria o heurísticas del modelo.
 7. **Pruebas aisladas**: Ejecutar pruebas o levantar la aplicación solo en una copia descartable fuera del origen, con datos sintéticos y dependencias reales. No reutilizar bases, credenciales ni servicios del origen; mantener cachés, archivos temporales y salidas en ese entorno aislado. Si no se puede verificar el aislamiento, omitir la ejecución e indicar qué quedó pendiente. Los datos sintéticos de prueba no sustituyen evidencia sobre los datos reales.
 8. **Validación Estructural de Entregables**: Los artefactos requeridos (incluyendo documentos `.docx` y archivos empaquetados) deben verificarse con `python3 tools/q-inspect/q_inspect.py` para asegurar integridad estructural y ausencia de placeholders.
@@ -39,7 +39,7 @@ metadata:
 ## 3. Contrato de Ejecución Paso a Paso
 - [ ] **M1 (Topología y ARQ-01)**: Registrar estado inicial (`git --no-optional-locks status -s`). Evaluar Vertical Slices, persistencia SQLite WAL y ausencia de HTML en backend.
 - [ ] **M2 (Bitácora ODD & UAC)**: Validar que cada tarea completada `[x]` tenga evidencia de exit code 0 en `Terminal Evidence Gate`.
-- [ ] **M3 (Seguridad & APIs)**: Comprobar 100% SQL parametrizado, escape contextual anti-XSS y ausencia de errores 500 no controlados.
+- [ ] **M3 (Seguridad, APIs & Drift de Producto)**: Comprobar 100% SQL parametrizado, escape contextual anti-XSS, ausencia de errores 500 no controlados y reportar hallazgos OWASP Top 10:2025 solo con ruta explotable (`archivo:línea` + vector externo). Validar drift de producto/legal/descubribilidad y escape hatches según `references/product-readiness.md`.
 - [ ] **M4 (Emisión de Reporte)**: Generar reporte estructurado: Veredicto, Matriz ARQ-01, Gaps P0/P1 y Plan de Remediación.
 
 ## 4. Completion Gate

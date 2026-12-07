@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.20.0] - 2026-12-07
+
+### Added
+- **Stack-agnostic deployment skill (`skills/q-deploy/`, Step 8.5)**: executes only after explicit Paso 8 human approval (`REVIEW.md`), enforcing read-only preflight (`--help` precedence and SQLite WAL host-compatibility checks), `printf '%s'` secret hygiene, an incremental fail-closed ledger (`.q-agent/deploy-ledger.md`), adapters for Fly.io, Docker/VPS, Render, and Vercel, and a 3-state live post-deploy verification gate (`VERIFIED`, `UNREACHABLE`, `FAILED`).
+- **Product readiness contract (`references/product-readiness.md`)**: covers honest legal pages and essential-vs-tracking cookie banner rules, server-guarded `/settings/system` diagnostics without leaking secrets, and exploit-path-grounded **OWASP Top 10:2025** security review.
+- **Opt-in product drift checks (`tools/q-drift/q_drift.py --check-product`)**: detects stale `"coming soon"` claims and unresolved legal placeholders (ignoring fenced/inline code), build/migration escape hatches (`ignoreBuildErrors`, `ignoreDuringBuilds`, `drizzle-kit push`), and `robots.txt` vs `sitemap.xml`/`llms.txt` contradictions.
+
+### Changed
+- Wired `skills/q-deploy` into `SKILL.md` (Paso 8.5), `skill.json`, and `skills/INDEX.md`.
+- Wired `references/product-readiness.md` and `OWASP Top 10:2025` exploit-path + `--check-product` checks into `templates/EXECUTIVE_BRIEF.md`, `prompts/P09_compliance_audit.md`, and `skills/q-audit-readonly/SKILL.md`.
+
 ## [2.19.0] - 2026-12-03
 
 ### Added

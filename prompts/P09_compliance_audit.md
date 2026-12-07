@@ -102,14 +102,23 @@ Cada ítem recibe uno de cuatro veredictos:
 - Mecanismo de backup automatizado para los datastores del sistema.
 - Runbook de restauración documentado y probado.
 
-### 7. Seguridad OWASP Top 10 Ampliada
-- Control de acceso roto (RBAC validado, prevención de IDOR).
-- Cabeceras de seguridad HTTP (`X-Content-Type-Options`, `X-Frame-Options`, `CSP`).
-- Cookies con flags `HttpOnly`, `SameSite` y `Secure`.
+### 7. Seguridad OWASP Top 10:2025 (Ruta Explotable)
+> Referencia: `references/product-readiness.md`
+- Anclaje explícito en **OWASP Top 10:2025** (`A01` Broken Access Control, `A03` Supply Chain, `A08` Integrity, etc.).
+- Todo hallazgo exige **ruta explotable desde el exterior** (`archivo:línea` + vector de entrada); patrones sin ruta comprobada se marcan `suspect`. Prohibido concluir *"el sistema es seguro"* (reportar lo verificado, lo hallado y lo inalcanzable).
+- Control de acceso en servidor por endpoint/acción (RBAC/ownership, no solo middleware ni UI oculta), cabeceras HTTP (`X-Content-Type-Options`, `X-Frame-Options`, `CSP`) y cookies (`HttpOnly`, `SameSite`, `Secure`).
+- Cero escape hatches de compilación o migración (`ignoreBuildErrors`, `ignoreDuringBuilds`, `drizzle-kit push` / `db:push`).
 
 ### 8. Documentación Operativa
 - `README.md` autocontenido que permita a un desarrollador levantar el sistema en un comando.
 - ADRs vigentes documentando decisiones arquitectónicas clave.
+
+### 9. Drift de Producto, Legal y Descubribilidad
+> Ejecutar: `python3 tools/q-drift/q_drift.py --root . --check-product` y revisar `references/product-readiness.md`.
+- Páginas legales alineadas con el código real (cero promesas ficticias de retención/borrado ni placeholders sin rellenar).
+- Política de cookies coherente (sin banner inútil si solo hay cookies esenciales; con banner si hay tracking/embeds en cliente).
+- Consistencia de descubribilidad (`robots.txt` vs `sitemap.xml` / `llms.txt`) y ausencia de `"Coming soon"` vencidos.
+- Presencia de diagnóstico operativo (`/settings/system` protegido en servidor, sin exposición de secretos).
 
 ---
 

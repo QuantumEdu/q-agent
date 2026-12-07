@@ -228,6 +228,52 @@ class TestSkillIntegrity(unittest.TestCase):
         self.assertIn("P02b_executive_brief.md", plans_md)
         self.assertIn("Step 2.5: Compuerta de Arquitectura Ejecutiva", plans_md)
 
+    def test_q_deploy_exists_and_registered(self):
+        skill_path = ROOT_DIR / "skills" / "q-deploy" / "SKILL.md"
+        self.assertTrue(skill_path.exists(), "skills/q-deploy/SKILL.md must exist")
+        content = skill_path.read_text(encoding="utf-8")
+        self.assertIn("name: q:deploy", content)
+        self.assertIn("printf '%s'", content)
+        self.assertIn("deploy-ledger.md", content)
+
+        refs_dir = ROOT_DIR / "skills" / "q-deploy" / "references"
+        for ref in (
+            "preflight-and-secrets.md",
+            "ledger-and-recovery.md",
+            "adapters.md",
+            "post-deploy-gate.md",
+        ):
+            self.assertTrue((refs_dir / ref).is_file(), f"Missing q-deploy reference: {ref}")
+
+        skill_json = json.loads((ROOT_DIR / "skill.json").read_text(encoding="utf-8"))
+        self.assertIn("q-deploy", skill_json.get("skills", []))
+
+        index = (ROOT_DIR / "skills" / "INDEX.md").read_text(encoding="utf-8")
+        self.assertIn("q-deploy", index)
+
+        skill_md = (ROOT_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("skills/q-deploy", skill_md)
+        self.assertIn("Paso 8.5", skill_md)
+
+    def test_product_readiness_reference_and_wiring(self):
+        ref_path = ROOT_DIR / "references" / "product-readiness.md"
+        self.assertTrue(ref_path.is_file(), "references/product-readiness.md must exist")
+        ref_content = ref_path.read_text(encoding="utf-8")
+        self.assertIn("OWASP Top 10:2025", ref_content)
+        self.assertIn("/settings/system", ref_content)
+        self.assertIn("Cookie Banner", ref_content)
+
+        brief = (ROOT_DIR / "templates" / "EXECUTIVE_BRIEF.md").read_text(encoding="utf-8")
+        self.assertIn("references/product-readiness.md", brief)
+
+        p09 = (ROOT_DIR / "prompts" / "P09_compliance_audit.md").read_text(encoding="utf-8")
+        self.assertIn("OWASP Top 10:2025", p09)
+        self.assertIn("--check-product", p09)
+
+        audit_skill = (ROOT_DIR / "skills" / "q-audit-readonly" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("OWASP Top 10:2025", audit_skill)
+        self.assertIn("references/product-readiness.md", audit_skill)
+
 
 if __name__ == "__main__":
     unittest.main()

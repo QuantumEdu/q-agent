@@ -1,9 +1,9 @@
 # q-agent — Master Project Orchestrator
-> **Hermetic deployment package v2.19.0 (Dual Engine, Vertical Slices & Wave Execution)** · Tool-agnostic · Greenfield · Brownfield · Fast-Track · Audit
+> **Hermetic deployment package v2.20.0 (Dual Engine, Vertical Slices & Wave Execution)** · Tool-agnostic · Greenfield · Brownfield · Fast-Track · Audit
 
 [![CI Pipeline](https://github.com/QuantumEdu/q-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/QuantumEdu/q-agent/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-2.19.0-green.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.20.0-green.svg)](CHANGELOG.md)
 
 ---
 
@@ -38,7 +38,7 @@ Los frameworks contemporáneos de agentes autónomos fallan en producción debid
 
 ### Matriz Comparativa de Capacidades
 
-| Capacidad | GitHub Spec-Kit | OpenSpec | BMAD Method | Superpowers | **q-agent v2.19.0** |
+| Capacidad | GitHub Spec-Kit | OpenSpec | BMAD Method | Superpowers | **q-agent v2.20.0** |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Arquitectura de Ejecución** | Cascada BDUF (Riesgo alto de *Context Rot*) | Modular, sin compuertas deterministas | Enjambre conversacional (3x–5x costo tokens) | Prompt chain estático, soporte débil Brownfield | **Director Tier-1 + Workers Tier-2 acotados** |
 | **Aislamiento de Espacio** | Árbol de trabajo local (colisión de ramas) | Checkout manual | Dependiente del harness | Checkout manual | **Git Worktrees Mandatorios (`.q-worktrees/task-<ID>`)** |
@@ -131,6 +131,7 @@ flowchart TD
 4. **Fase IV: Gobernanza de Fusión, Deploy Gate y Operaciones (Pasos 8 y 9):**
    - **Merge Gate Determinista (`q-merge-gate`):** Evalúa el radio de impacto (*blast radius*). Si el cambio supera 500 LOC o toca dominios críticos (`money`, `auth`, esquemas DDL), detiene la automatización y exige aprobación humana (`Exit 7/8`).
    - **Paso 8 Deploy Gate:** Generación de `REVIEW.md` con matriz de evidencia. **Bloqueo absoluto:** Prohibido desplegar a producción sin firma humana explícita.
+   - **Paso 8.5 Ejecución de Deploy (`skills/q-deploy`):** Protocolo agnóstico al stack (Fly.io, Docker/VPS, Render, Vercel) ejecutado únicamente tras la firma humana de Paso 8: preflight read-only (`--help` > docs), higiene de secretos por `stdin` (`printf '%s'`), ledger incremental fail-closed y gate post-deploy sobre la URL viva.
    - **Paso 9 Bucle Ops-to-ODD:** Los fallos o logs en producción (Sentry/telemetría) se inyectan como tests reproductores en rojo (`RED_FAIL`) antes de autorizar cualquier reparación. Los crashes de `q-fuzz` alimentan el mismo bucle: cada crash se convierte en un test reproductor en ROJO antes del fix.
 
 ### Guardrails en cada PR de q-agent
@@ -326,7 +327,7 @@ just fuzz TARGET=merge-gate-shortstat SEED=1 BUDGET=60
 just drift
 ```
 - **`q-fuzz`:** genera entradas con semilla determinista para intentar romper funciones puras registradas; cada crash se deduplica por firma, se guarda en el corpus (`tests/fuzz/corpus/<objetivo>/`) y emite un test reproductor en ROJO (`tests/fuzz/repro/`, exit 2 mientras el bug existe). Paso consultivo en Fase A; fuente de tests RED_FAIL en Paso 9. Exit 0 sin crashes, 2 con crash, 1 error de uso. Fuzzing nativo de Go documentado como trabajo futuro.
-- **`q-drift`:** compara las rutas referenciadas en `BLUEPRINT.md` (y `docs/designs/*.md` si existe) contra el árbol real y reporta solo las diferencias: archivos referenciados que no existen o están vacíos. Detector, nunca editor. Exit 0 sin deriva, 2 con hallazgos, 1 error.
+- **`q-drift`:** compara las rutas referenciadas en `BLUEPRINT.md` (y `docs/designs/*.md` si existe) contra el árbol real y reporta solo las diferencias: archivos referenciados que no existen o están vacíos. Detector, nunca editor. Exit 0 sin deriva, 2 con hallazgos, 1 error. Con `--check-product` (opt-in) detecta además promesas `"coming soon"`, placeholders legales sin resolver, escape hatches (`ignoreBuildErrors`, `ignoreDuringBuilds`, `drizzle-kit push`) y contradicciones `robots.txt` vs `sitemap.xml`/`llms.txt`, alineado con [`references/product-readiness.md`](references/product-readiness.md) (honestidad legal/cookies, `/settings/system` y lente OWASP Top 10:2025 por ruta explotable).
 
 El contrato del router que usa estas piezas está en [`skills/q-superagent/`](skills/q-superagent/SKILL.md), y la política de interrupción humana — tres clases, silencio por defecto — en [`references/attention-policy.md`](references/attention-policy.md).
 
@@ -443,6 +444,7 @@ Detalles y trazas completas en [`docs/validation/harness2-evaluation.md`](docs/v
 - **SWE-agent:** Principio de *Reproduction-First TDD* (fase roja demostrable antes de implementar código).
 - **Harness² (Google Research):** Metodología de evaluación contrastiva de arneses con tests inmutables, evidencia terminal real y contraste de comportamiento en tareas de mundo abierto.
 - **Elephant-Goldfish Model (Google):** Idea de revisión de diseño con sesiones frescas sin historial (Goldfish) y de reporte de deriva docs-vs-código, adaptadas en `skills/q-design-review/` y `tools/q-drift/`. Solo ideas; el plugin EGM no se portó (ver `ATTRIBUTION.md`).
+- **Leon van Zyl (`leonvanzyl/skills`):** Inspiración conceptual en disciplina operativa de despliegue, honestidad legal/ops, lente OWASP 2025 por ruta explotable y detección de drift de producto, adaptada de forma independiente y agnóstica al stack en `skills/q-deploy/`, `references/product-readiness.md` y `q-drift --check-product` (ver `ATTRIBUTION.md`).
 
 ---
 
