@@ -243,12 +243,198 @@ def check_schema_sync(
     return findings
 
 
+def _strip_fenced_and_inline_code(text: str) -> str:
+    """Remove fenced code blocks and inline code spans before scanning prose."""
+    out_lines: list[str] = []
+    in_fence = False
+    fence_marker = ""
+    for line in text.splitlines():
+        stripped = line.lstrip()
+        if not in_fence:
+            if stripped.startswith("```") or stripped.startswith("~~~"):
+                in_fence = True
+                fence_marker = stripped[:3]
+                continue
+            cleaned = re.sub(r"`[^`\n]+`", " ", line)
+            out_lines.append(cleaned)
+        else:
+            if stripped.startswith(fence_marker):
+                in_fence = False
+                fence_marker = ""
+    return "\n".join(out_lines)
+
+
+STALE_PROMISE_RE = re.compile(r"\bcoming\s+soon\b", re.IGNORECASE)
+UNRESOLVED_PLACEHOLDER_RE = re.compile(
+    r"\[(?:INSERT(?:\s+[^\]]+)?|COMPANY\s+NAME|YOUR\s+COMPANY|GOVERNING\s+JURISDICTION)\]",
+    re.IGNORECASE,
+)
+ESCAPE_HATCH_NEXT_RE = re.compile(
+    r"\b(ignoreBuildErrors|ignoreDuringBuilds)\s*:\s*true\b"
+)
+DRIZZLE_PUSH_RE = re.compile(r"\bdrizzle-kit\s+push\b")
+
+
+def _collect_product_prose_files(root: Path, docs: list[Path]) -> list[Path]:
+    """Collect checked-in docs, README.md, and legal/privacy/terms files."""
+    candidates: list[Path] = list(docs)
+    readme = root / "README.md"
+    if readme.is_file():
+        candidates.append(readme)
+    for base in (root, root / "docs"):
+        if not base.is_dir():
+            continue
+        for entry in sorted(base.iterdir()):
+            if not entry.is_file():
+                continue
+            low = entry.name.lower()
+            if (
+                low.startswith(("privacy", "terms", "legal"))
+                and low.endswith((".md", ".html", ".txt"))
+            ):
+                candidates.append(entry)
+    seen: set[Path] = set()
+    unique: list[Path] = []
+    for path in candidates:
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique.append(path)
+    return unique
+
+
+def _robots_blocks_all(text: str) -> tuple[bool, bool]:
+    """Return (disallows_all_for_wildcard, has_sitemap_directive)."""
+    disallows_all = False
+    has_sitemap = False
+    in_wildcard = False
+    for raw_line in text.splitlines():
+        line = raw_line.split("#", 1)[0].strip()
+        if not line:
+            in_wildcard = False
+            continue
+        low = line.lower()
+        if low.startswith("user-agent:"):
+            agent = line.split(":", 1)[1].strip()
+            if agent == "*":
+                in_wildcard = True
+            else:
+                in_wildcard = False
+        elif low.startswith("disallow:") and in_wildcard:
+            val = line.split(":", 1)[1].strip()
+            if val == "/":
+                disallows_all = True
+        elif low.startswith("sitemap:"):
+            has_sitemap = True
+    return disallows_all, has_sitemap
+
+
+def check_product_drift(root: Path, docs: list[Path]) -> list[dict[str, str]]:
+    """Check product-level drift: stale promises, placeholders, escape hatches, robots/sitemap."""
+    findings: list[dict[str, str]] = []
+
+    for prose_file in _collect_product_prose_files(root, docs):
+        try:
+            raw_text = prose_file.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        prose = _strip_fenced_and_inline_code(raw_text)
+        if STALE_PROMISE_RE.search(prose):
+            findings.append({
+                "doc": str(prose_file),
+                "reference": "coming soon",
+                "kind": "stale-promise",
+                "detail": f"stale 'coming soon' claim found in {prose_file.name}",
+            })
+        for match in UNRESOLVED_PLACEHOLDER_RE.finditer(prose):
+            token = match.group(0)
+            findings.append({
+                "doc": str(prose_file),
+                "reference": token,
+                "kind": "unresolved-placeholder",
+                "detail": f"unresolved legal/product placeholder '{token}' in {prose_file.name}",
+            })
+            break
+
+    for cfg in sorted(root.glob("next.config.*")):
+        if not cfg.is_file():
+            continue
+        try:
+            cfg_text = cfg.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for match in ESCAPE_HATCH_NEXT_RE.finditer(cfg_text):
+            key = match.group(1)
+            findings.append({
+                "doc": str(cfg),
+                "reference": key,
+                "kind": "escape-hatch",
+                "detail": f"build/lint escape hatch '{key}: true' enabled in {cfg.name}",
+            })
+
+    pkg_json = root / "package.json"
+    if pkg_json.is_file():
+        try:
+            pkg_data = json.loads(pkg_json.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            pkg_data = {}
+        scripts = pkg_data.get("scripts")
+        if isinstance(scripts, dict):
+            for name, cmd in scripts.items():
+                if name == "db:push" or (isinstance(cmd, str) and DRIZZLE_PUSH_RE.search(cmd)):
+                    findings.append({
+                        "doc": str(pkg_json),
+                        "reference": f"scripts.{name}",
+                        "kind": "escape-hatch",
+                        "detail": (
+                            f"migration bypass script '{name}' in package.json "
+                            "(use versioned migrations instead of drizzle-kit push)"
+                        ),
+                    })
+
+    discoverable_artifacts = [
+        rel for rel in (
+            "sitemap.xml",
+            "public/sitemap.xml",
+            "src/app/sitemap.ts",
+            "src/app/sitemap.tsx",
+            "app/sitemap.ts",
+            "app/sitemap.tsx",
+            "llms.txt",
+            "public/llms.txt",
+        )
+        if (root / rel).is_file()
+    ]
+    for robots_rel in ("robots.txt", "public/robots.txt"):
+        robots_file = root / robots_rel
+        if not robots_file.is_file():
+            continue
+        try:
+            robots_text = robots_file.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        disallows_all, has_sitemap_dir = _robots_blocks_all(robots_text)
+        if disallows_all and (has_sitemap_dir or discoverable_artifacts):
+            artifacts_desc = ", ".join(discoverable_artifacts) if discoverable_artifacts else "Sitemap directive"
+            findings.append({
+                "doc": str(robots_file),
+                "reference": f"{robots_rel} vs {artifacts_desc}",
+                "kind": "discoverability-contradiction",
+                "detail": (
+                    f"{robots_rel} declares 'Disallow: /' while publishing {artifacts_desc}"
+                ),
+            })
+
+    return findings
+
+
 def run_drift(
     root,
     extra_docs,
     check_cli: bool = False,
     check_schema: bool = False,
     schema_path: Path | None = None,
+    check_product: bool = False,
 ):
     """Run the drift check. Returns the report dict."""
     root = Path(root).resolve()
@@ -260,7 +446,7 @@ def run_drift(
                 "error": str(exc), "exit_code": 1}
     findings = []
     references_checked = 0
-    if not docs:
+    if not docs and not check_product:
         return {"tool": "q-drift", "root": str(root), "docs_checked": [],
                 "references_checked": 0, "findings": [],
                 "error": "no design documents found (expected BLUEPRINT.md "
@@ -275,6 +461,8 @@ def run_drift(
             findings.extend(check_cli_flags(doc, root))
         if check_schema:
             findings.extend(check_schema_sync(doc, root, schema_path=schema_path))
+    if check_product:
+        findings.extend(check_product_drift(root, docs))
     return {
         "tool": "q-drift",
         "root": str(root),
@@ -300,6 +488,8 @@ def main(argv=None):
                         help="Also verify documented .q-agent.json dot-paths against templates/q-agent.json")
     parser.add_argument("--schema", default=None,
                         help="Optional path to q-agent.json schema template for --check-schema")
+    parser.add_argument("--check-product", action="store_true",
+                        help="Also check product/legal drift, escape hatches, and robots/sitemap contradictions")
     parser.add_argument("--json", action="store_true",
                         help="Output machine-readable JSON")
     args = parser.parse_args(argv)
@@ -311,6 +501,7 @@ def main(argv=None):
         check_cli=args.check_cli,
         check_schema=args.check_schema,
         schema_path=schema_path,
+        check_product=args.check_product,
     )
     if "error" in report:
         print(f"Error: {report['error']}", file=sys.stderr)

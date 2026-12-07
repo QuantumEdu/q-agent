@@ -71,6 +71,10 @@ El proyecto **`q-agent`** ha sido concebido, diseñado y orquestado por **Gabrie
    - **Autor / Referente:** Google — Elephant-Goldfish Model (EGM), https://github.com/google/elephant-goldfish-model, Apache License 2.0.
    - **Contribución:** La idea de revisar un diseño con sesiones frescas sin historial (Goldfish: el Elefante escribe el diseño con todo el contexto; el Pez Dorado lo revisa sin memoria previa) y la idea de detectar deriva comparando documentos checkeados contra el código real. Adaptadas en q-agent como `skills/q-design-review/` (tres lentes de revisor: crítica de diseño, estructura, preparación para implementar) y `tools/q-drift/q_drift.py`, ambas reescritas para los protocolos propios de q-agent (Review Remembers con R-IDs, stdlib sin dependencias, evidencia terminal).
    - **Qué NO se tomó:** no se copió ni se instaló el plugin EGM, ni sus skills de draft/bootstrap, ni su instalador, ni sus prompts textuales. El diseño de q-agent (descubrimiento socrático, planes A/B/C/F, compuertas deterministas) no fue reemplazado: EGM aporta ideas puntuales en los puntos donde q-agent no tenía equivalente.
+11. **Seguridad en Deploy, Product Readiness y Harness Óptico SVG (ideas adaptadas, no código):**
+   - **Autor / Referente:** Leon van Zyl (`leonvanzyl/skills`, https://github.com/leonvanzyl/skills).
+   - **Contribución:** Inspiración conceptual en la disciplina operativa de despliegue (precedencia de `--help`, secretos vía `stdin` sin saltos de línea, ledger incremental fail-closed, verificación post-deploy en tres estados), honestidad legal/cookies y visibilidad operativa (`/settings/system`), lente de seguridad OWASP 2025 por ruta explotable + detección de drift de producto, y el arnés visual render-and-look (`optics.py` / `preview.mjs`) adaptado en `q-graphic-design`.
+   - **Implementación:** Todos los módulos en `q-agent` (`skills/q-deploy/`, `references/product-readiness.md`, `tools/q-drift/q_drift.py --check-product`) fueron diseñados e implementados de forma independiente, agnóstica al stack y sin dependencias externas.
 
 ---
 

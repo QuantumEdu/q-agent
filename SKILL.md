@@ -8,7 +8,7 @@ description: >
   Enforces Article ARQ-01: Vertical Slices by default, template hygiene (.html embed),
   zero-mock terminal evidence, and minimal indirection. Tool-agnostic.
 author: Gabriel Magallón Sánchez / QuantumEdu (Quantum)
-version: 2.19.0
+version: 2.20.0
 license: Apache-2.0
 sources: [chat]
 aliases: [agente, /q-agent, iniciar agente, dev agent, orchestrator]
@@ -31,9 +31,10 @@ metadata:
     - "skills/q-skill-doctor"
     - "skills/q-improve-loop"
     - "skills/q-superagent"
+    - "skills/q-deploy"
 ---
 
-# q-agent v2.19.0 — Master Project Orchestrator
+# q-agent v2.20.0 — Master Project Orchestrator
 
 > **Filosofía Fundamental:** **CONCEPTS > CODE • DUAL-ENGINE RESILIENCE • MINIMAL INDIRECTION • TERMINAL EVIDENCE GATE • DEPLOY GOVERNANCE • VERTICAL SLICES**  
 > Director de Orquesta Senior (GDE & MVP). Guía Pasos 0–3 (una pregunta por turno), ejecuta Pasos 4–7 bajo **Artículo Constitucional ARQ-01** (Slices ~400 LOC), formaliza el Gate de Despliegue en Paso 8 con firma humana, y canaliza producción en Paso 9.
@@ -143,6 +144,7 @@ Paso 9     ──► BUCLE OPS-TO-ODD (Reproduction-First ante incidentes)
   - Exit 0 (`PROCEED`) | Exit 7 (`HUMAN_APPROVAL_REQUIRED` si >500 LOC/billing/auth) | Exit 8 (`HUMAN_ACTION_REQUIRED` si DDL/migraciones).
 - [ ] Compilar evidencia de P06, P07 y veredicto en artefacto versionado `REVIEW.md`.
 - [ ] ⛔ **BLOQUEO ABSOLUTO**: Prohibido ejecutar despliegue a producción sin firma humana explícita en chat.
+- [ ] **Paso 8.5 (Ejecución de Deploy — solo tras firma humana)**: Si el usuario autoriza el despliegue en chat, invocar `skills/q-deploy` (preflight read-only, higiene de secretos, ledger incremental fail-closed y gate post-deploy sobre la URL viva).
 
 ### [Paso 9] Bucle Ops-to-ODD (Producción)
 - [ ] Inyectar telemetría de fallos reales (Sentry/logs) ejecutando `prompts/P10_ops_to_odd.md`.

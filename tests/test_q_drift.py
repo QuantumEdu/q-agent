@@ -150,6 +150,82 @@ class TestQDriftCLI(unittest.TestCase):
             self.assertEqual(report["findings"][0]["kind"], "unknown-schema-key")
             self.assertEqual(report["findings"][0]["reference"], "merge_gate.nonexistent_knob")
 
+    def test_check_product_is_opt_in(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = build_tree(tmp, ["See `README.md`."], extra_files=["README.md"])
+            (base / "README.md").write_text("Coming soon!\n", encoding="utf-8")
+            (base / "next.config.ts").write_text(
+                "export default { typescript: { ignoreBuildErrors: true } };\n",
+                encoding="utf-8",
+            )
+            default_proc = run_cli("--root", tmp, "--json")
+            self.assertEqual(default_proc.returncode, 0)
+
+    def test_check_product_detects_escape_hatches(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "next.config.ts").write_text(
+                "export default { typescript: { ignoreBuildErrors: true } };\n",
+                encoding="utf-8",
+            )
+            (base / "package.json").write_text(
+                json.dumps({"scripts": {"db:push": "drizzle-kit push"}}),
+                encoding="utf-8",
+            )
+            proc = run_cli("--root", tmp, "--check-product", "--json")
+            self.assertEqual(proc.returncode, 2)
+            report = json.loads(proc.stdout)
+            kinds = [f["kind"] for f in report["findings"]]
+            self.assertEqual(kinds.count("escape-hatch"), 2)
+
+    def test_check_product_detects_discoverability_contradiction(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "public").mkdir()
+            (base / "public" / "robots.txt").write_text(
+                "User-agent: *\nDisallow: /\n", encoding="utf-8"
+            )
+            (base / "public" / "sitemap.xml").write_text("<urlset/>\n", encoding="utf-8")
+            proc = run_cli("--root", tmp, "--check-product", "--json")
+            self.assertEqual(proc.returncode, 2)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["findings"][0]["kind"], "discoverability-contradiction")
+
+    def test_check_product_detects_stale_promises_and_placeholders_ignoring_code_blocks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "README.md").write_text(
+                "# App\n\n```md\nComing soon\n[COMPANY NAME]\n```\n\n`[INSERT LATER]`\n",
+                encoding="utf-8",
+            )
+            clean_proc = run_cli("--root", tmp, "--check-product", "--json")
+            self.assertEqual(clean_proc.returncode, 0)
+
+            (base / "privacy.md").write_text(
+                "# Privacy\n\nOwned by [COMPANY NAME]. Dashboard coming soon.\n",
+                encoding="utf-8",
+            )
+            drift_proc = run_cli("--root", tmp, "--check-product", "--json")
+            self.assertEqual(drift_proc.returncode, 2)
+            report = json.loads(drift_proc.stdout)
+            kinds = {f["kind"] for f in report["findings"]}
+            self.assertEqual(kinds, {"stale-promise", "unresolved-placeholder"})
+
+    def test_check_product_clean_repo_exits_zero(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "README.md").write_text("# Clean App\n\nReady.\n", encoding="utf-8")
+            (base / "package.json").write_text(
+                json.dumps({"scripts": {"build": "next build", "db:migrate": "drizzle-kit migrate"}}),
+                encoding="utf-8",
+            )
+            (base / "robots.txt").write_text("User-agent: *\nAllow: /\n", encoding="utf-8")
+            (base / "sitemap.xml").write_text("<urlset/>\n", encoding="utf-8")
+            proc = run_cli("--root", tmp, "--check-product", "--json")
+            self.assertEqual(proc.returncode, 0)
+            report = json.loads(proc.stdout)
+            self.assertEqual(report["drift_found"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

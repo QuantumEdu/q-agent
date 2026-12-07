@@ -29,6 +29,12 @@ Estado: [BORRADOR / PENDIENTE DE APROBACIÓN HUMANA]
 - **Exclusión 2:** [ej. Base de datos distribuida o broker de mensajería — Reemplazado por SQLite WAL local]
 - **Exclusión 3:** [ej. UI compleja con framework SPA pesado — Reemplazado por CLI / Server-Driven HTML]
 
+### 🛡️ Readiness de Producto (Legal & Visibilidad Operativa)
+> Referencia completa: `references/product-readiness.md`
+- **Decisión Legal y Cookies:** [Ninguna (herramienta personal) / Privacidad + Términos / Banner solo si hay tracking no esencial en cliente]
+- **Visibilidad Operativa (`/settings/system`):** [Solo admin con guard en servidor / solo dev sin auth; cero secretos o colas impresas]
+- **Descubribilidad:** [Público indexable (`robots.txt` + `sitemap` + `llms.txt`) / Privado (`Disallow: /`)]
+
 ---
 
 ## 2. HOJA DE RUTA POR OLAS (WAVE-BASED EXECUTION PLAN)
