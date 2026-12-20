@@ -20,6 +20,7 @@ Este workflow se ejecuta cuando el usuario selecciona **Plan C (Audit)** en el P
 ## 🔄 PIPELINE OBLIGATORIO DE ATOMIC DISPATCH (5 Fases Secuenciales):
 
 ### Fase C1: Descubrimiento y Constitución Base
+0. Leer `audit/AUDIT_REGISTER.md` si existe: omitir sujetos sin cambios y sin hallazgos abiertos (`[AUDIT] [SKIPPED-UNCHANGED]`), auditar solo lo cambiado y no reabrir hallazgos cerrados o diferidos por el usuario sin cambio en su sujeto (`references/constrained-hosts.md` §5). Al cerrar la auditoría, actualizar el registro.
 1. Crear la rama de auditoría aislada: `git checkout -b audit/$(date +%Y%m%d)-<nombre-proyecto>`.
 2. Verificar o inicializar `CONSTITUTION.md` en la raíz (usando `templates/CONSTITUTION.md` con el Artículo Constitucional ARQ-01).
 3. Ejecutar `prompts/P01_auditoria_mab_pc.md` para producir el mapa estructural base `BLUEPRINT.md`.

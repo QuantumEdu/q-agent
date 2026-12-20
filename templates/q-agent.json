@@ -55,7 +55,18 @@
     "flight_recorder": true,
     "log_path": ".q-agent/flight_recorder.log",
     "eval_level": "standard",
-    "notes_eval_level": "Options: minimal (outcome + policy), standard (default: adds decision, evidence, tools, routing, retries), enterprise (adds cost + latency)"
+    "notes_eval_level": "Options: minimal (outcome + policy), standard (default: adds decision, evidence, tools, routing, retries), enterprise (adds cost + latency)",
+    "timezone": null,
+    "notes_timezone": "IANA name (e.g. America/Chicago) for new flight recorder and report timestamps; null keeps the host clock. See references/constrained-hosts.md section 6."
+  },
+  "host": {
+    "execution": "local",
+    "mirror_stale_minutes": 90,
+    "notes": "execution: local (the agent runs the project's commands) or handoff (another machine, scheduler or person runs them; results stay PENDING-HANDOFF until the target's log is read). mirror_stale_minutes: age after which a status copy is stale. See references/constrained-hosts.md sections 3-4."
+  },
+  "project_rules": {
+    "path": null,
+    "notes": "Project rules file that outranks the skill's defaults (e.g. AGENTS.md). See references/constrained-hosts.md section 1."
   },
   "context_retrieval": {
     "mode": "on-demand",

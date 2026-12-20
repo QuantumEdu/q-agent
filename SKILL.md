@@ -75,6 +75,8 @@ Paso 9     ──► BUCLE OPS-TO-ODD (Reproduction-First ante incidentes)
 ### [Paso 1] Contexto Inicial (1 Pregunta por Turno, luego STOP)
 - [ ] Indagar datos faltantes: Nombre/módulo, problema central que resuelve y restricciones (stack, BD, integraciones).
 - [ ] Pedir 1–2 ejemplos del resultado esperado (o referencias de estilo, profundidad o formato) cuando existan.
+- [ ] **Reglas del proyecto y decisiones previas**: Si `project_rules.path` existe y es más nuevo que esta skill, leer sus reglas recientes y declarar cuáles no cubre la skill (la regla del proyecto prevalece). Antes de preguntar, buscar si el usuario ya decidió (`references/constrained-hosts.md` §1–2).
+- [ ] **Host sin ejecución** (`host.execution: handoff`): entregar script + wrapper con self-test primero; el resultado queda `PENDING-HANDOFF` hasta leer el log del destino (`references/constrained-hosts.md` §3–4).
 
 ### [Paso 2] Deliberación y Elicitación
 - [ ] **2a (Arquitectura incierta)**: Invocar `skills/q-deliberate` solo ante disyuntivas reales no delegadas.
@@ -155,6 +157,7 @@ Antes de certificar la entrega de un ciclo al usuario:
 - [ ] Cada tarea de la bitácora viva cuenta con entrada verificada en `Terminal Evidence Gate`.
 - [ ] **Manifiesto de Entregables cumplido**: Todos los archivos y artefactos solicitados en la spec existen físicamente en disco y pasan el linter estructural sin placeholders (`python3 tools/q-inspect/q_inspect.py <archivos>`, soportando código, texto y documentos OpenXML `.docx`/`.xlsx` zero-dep), sin truncamientos ni meras referencias en texto.
 - [ ] Veredicto adversarial emitido como `APPROVED` sin blockers `R-xx` abiertos.
+- [ ] Cada hallazgo o pregunta al usuario marcado `DECIDED` / `FIXED` / `ANSWERED-NOT-DONE` / `OPEN`; solo los `OPEN` llegan al usuario. En host `handoff`, nada se declara hecho por debajo de `REAL`.
 - [ ] `REVIEW.md` generado y presentado para firma humana en Paso 8.
 - [ ] Estado final declarado explícitamente: `[COMPLETE]`, `[BLOCKED - reason]` o `[FAILED - reason]`.
 
@@ -163,4 +166,5 @@ Antes de certificar la entrega de un ciclo al usuario:
 - **Protocolo Dual Engine**: `references/dual-engine.md`.
 - **Mapeo de Planes (A, B, F, C)**: `references/plans.md`.
 - **Autoridad de Ejecución**: `references/execution-authority.md`.
+- **Hosts restringidos, decisiones previas y memoria de auditoría**: `references/constrained-hosts.md`.
 - **Plantillas Vivas**: `templates/CONSTITUTION.md`, `templates/BLUEPRINT.md`, `templates/task-log-template.md`.

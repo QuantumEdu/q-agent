@@ -23,6 +23,11 @@ remain unchanged; absent actor metadata stays unknown, not inferred from tags.
 Keep emitter separate from workflow, executor, host and orchestrator. A loaded
 skill is not an invoked CLI; a recorded line alone proves no execution.
 
+When `observability.timezone` is set, new owned entries use that IANA zone with its
+offset (see [constrained hosts](constrained-hosts.md) §6). Status read from a copy is
+recorded as `MIRROR` with the copy's own time; results run elsewhere stay
+`PENDING-HANDOFF` until the target's log is read (§3–4).
+
 The legacy bracketed format remains readable (Z denotes UTC):
 
 ```text
