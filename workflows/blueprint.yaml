@@ -1,0 +1,260 @@
+schemaVersion: "0.1.0"
+name: "q-agent"
+description: "Declarative workflow graph for q-agent (Plans A, B, F, C, O; Steps 0-9)"
+
+policies:
+  autonomy:
+    default: "escalate_tradeoffs"
+    choices: ["always_ask", "escalate_tradeoffs", "decide_routine"]
+    description: "Controls when the orchestrator pauses for discretionary choices versus proceeding within authorized scope."
+  merge_policy:
+    default: "human_only"
+    choices: ["human_only", "user_authorized"]
+    description: "Controls whether merges always stay manual or may proceed after explicit user authorization."
+  review_policy:
+    default: "always_adversarial"
+    choices: ["always_adversarial", "skip_fast_track"]
+    description: "Controls whether Plan F fast-track patches may skip isolated adversarial review when risk is low."
+
+start:
+  to:
+    - stage: "plan_c_audit"
+      when: "The user selects Plan C (read-only/forensic CAB-RP 2.0 audit)."
+    - stage: "plan_o_ops"
+      when: "A production incident or runtime failure enters via Plan O (Step 9 Ops-to-ODD)."
+    - stage: "plan_f_fast_track"
+      when: "The change is a surgical patch (<= 3 files, no DDL/money/auth risk) passing the Resume Test."
+    - stage: "context_onboarding"
+      when: "Plan A (Greenfield) or Plan B (Brownfield) lifecycle. Default."
+
+stages:
+  context_onboarding:
+    phase: "step-1-2"
+    worker_mode: "inline"
+    description: "Gather missing context (one question per turn), respect project_rules.path, resolve facts via research, and deliberate real tradeoffs."
+    prompt: "prompts/P02_context_engineering.md"
+    skills: ["skills/q-deliberate/SKILL.md", "skills/q-grill-me/SKILL.md", "skills/q-researcher/SKILL.md"]
+    references: ["references/execution-authority.md", "references/constrained-hosts.md", "references/context-retrieval.md"]
+    inputs: ["user_request", "project_rules", "existing_decisions"]
+    outputs: ["settled_context", "research_synthesis", "adr_records"]
+    gates:
+      context_clarification:
+        kind: "human"
+        overridable: false
+        when: "Unresolved product choices or missing required context remain before architecture or planning."
+    to:
+      - stage: "executive_brief"
+        when: "Plan A (Greenfield / Plan A-L) requires the Executive Architecture Brief before opening the task log."
+      - stage: "meta_orchestration"
+        when: "Plan B (Brownfield) or Plan A after scope decisions are settled and no brief is pending."
+
+  executive_brief:
+    phase: "step-2.5"
+    worker_mode: "inline"
+    description: "Produce the Executive Architecture Brief (wave plan, Mermaid DAG, and 3 AM risk matrix) prior to coding."
+    prompt: "prompts/P02b_executive_brief.md"
+    templates: ["templates/EXECUTIVE_BRIEF.md"]
+    inputs: ["settled_context", "research_synthesis"]
+    outputs: ["executive_brief_md"]
+    gates:
+      executive_brief:
+        kind: "human"
+        overridable: true
+        when: "Plan A macro architecture overview awaits explicit human confirmation."
+    to:
+      - stage: "context_onboarding"
+        when: "Human requests scope changes or new tradeoff exploration."
+      - stage: "meta_orchestration"
+        when: "Executive Architecture Brief is approved or overridden as disabled by project workflow config."
+
+  meta_orchestration:
+    phase: "step-3"
+    worker_mode: "inline"
+    description: "Detect Dual-Engine runtime, auto-initialize CodeGraph, verify CONSTITUTION.md (ARQ-01), and link project memory."
+    prompt: "prompts/P03_gate_metaorquestacion.md"
+    skills: ["skills/q-design-review/SKILL.md", "skills/q-skillvault-assistant/SKILL.md"]
+    tools: ["tools/q-checklist/q_checklist.py"]
+    references: ["references/dual-engine.md"]
+    templates: ["templates/CONSTITUTION.md", "templates/q-agent.json"]
+    inputs: ["settled_context", "executive_brief_md"]
+    outputs: ["engine_selection", "constitution_md", "q_agent_config"]
+    gates:
+      design_review:
+        kind: "isolated_review"
+        overridable: true
+        when: "An external or high-impact design document enters Plan A or Plan B before implementation."
+    to:
+      - stage: "task_log_open"
+        when: "Dual-Engine gate and constitution checks pass."
+
+  task_log_open:
+    phase: "step-4"
+    worker_mode: "inline"
+    description: "Open the single living ODD task log with Spec-by-Reference (S# and ## Log), route declarations, and durable workflow registration when unattended."
+    prompt: "prompts/P04_odd_feature_log.md"
+    templates: ["templates/task-log-template.md"]
+    references: ["references/durable-workflow.md", "references/local-task-recovery.md"]
+    inputs: ["engine_selection", "constitution_md", "user_request"]
+    outputs: ["living_task_log", "acceptance_criteria"]
+    gates:
+      scope_uac_approval:
+        kind: "human"
+        overridable: true
+        when: "Scope or acceptance criteria contain unsettled decisions not covered by prior authority."
+    to:
+      - stage: "vertical_slice_apply"
+        when: "Task log is ready and authorized."
+
+  vertical_slice_apply:
+    phase: "step-5"
+    worker_mode: "inline_or_worktree"
+    description: "Implement vertical slices (~400 LOC) inline or inside isolated git worktrees, citing Spec by Reference without paraphrasing."
+    prompt: "prompts/P05_vertical_slice_apply.md"
+    skills: ["skills/q-delegate-context/SKILL.md"]
+    tools: ["tools/q-worktree/q_worktree.py", "tools/q-hashline/q_hashline.py"]
+    inputs: ["living_task_log", "acceptance_criteria"]
+    outputs: ["candidate_diff", "worktree_ref"]
+    to:
+      - stage: "dual_verification"
+        when: "Slice implementation is ready for machine verification and isolated adversarial review."
+
+  dual_verification:
+    phase: "step-6"
+    worker_mode: "isolated_subagent"
+    description: "Run terminal checks, spec-derived probes, memory-decision verification (Phase A.6), and isolated adversarial review with Review Remembers (R-IDs)."
+    prompt: "prompts/P06_terminal_evidence_gate.md"
+    skills: ["skills/q-adversarial-review/SKILL.md", "skills/q-ci-fixer/SKILL.md", "skills/q-fuzz/SKILL.md"]
+    tools: ["tools/q-tasks/q_tasks.py", "tools/q-inspect/q_inspect.py"]
+    references: ["references/unattended-e2e.md", "references/user-journey-verification.md"]
+    inputs: ["candidate_diff", "living_task_log", "acceptance_criteria"]
+    outputs: ["terminal_evidence", "review_verdict", "regression_tests"]
+    gates:
+      terminal_evidence:
+        kind: "mechanical"
+        overridable: false
+        when: "Every task requires verified command output, spec probes, and structural inspection (exit 0)."
+      adversarial_review:
+        kind: "isolated_review"
+        overridable: false
+        when: "Isolated subagent must emit APPROVED with zero open blocking R-IDs before task closure."
+    to:
+      - stage: "vertical_slice_apply"
+        when: "Deterministic verification fails or adversarial review returns REJECTED while correction budget remains."
+      - stage: "hygiene_consolidation"
+        when: "Terminal evidence passes and adversarial review returns APPROVED."
+
+  hygiene_consolidation:
+    phase: "step-7"
+    worker_mode: "inline"
+    description: "Run official linters, detect doc/schema drift, consolidate delivered slices in BLUEPRINT.md, and execute local-first session wrap."
+    prompt: "prompts/P07_hygiene_and_blueprint.md"
+    skills: ["skills/q-ci-fixer/SKILL.md", "skills/q-session-wrap/SKILL.md"]
+    tools: ["tools/q-drift/q_drift.py"]
+    inputs: ["terminal_evidence", "review_verdict"]
+    outputs: ["updated_blueprint", "session_summary"]
+    to:
+      - stage: "deploy_gate"
+        when: "Consolidation and hygiene pass."
+
+  deploy_gate:
+    phase: "step-8"
+    worker_mode: "inline"
+    description: "Evaluate blast radius with q-merge-gate (0/7/8) and compile REVIEW.md awaiting explicit human approval before any deploy."
+    prompt: "prompts/P08_deploy_gate.md"
+    tools: ["tools/q-merge-gate/q_merge_gate.py"]
+    inputs: ["updated_blueprint", "review_verdict", "terminal_evidence"]
+    outputs: ["merge_gate_report", "review_md"]
+    gates:
+      merge_policy_gate:
+        kind: "mechanical"
+        overridable: false
+        when: "Blast radius check runs against base branch (PROCEED, HUMAN_APPROVAL_REQUIRED, or HUMAN_ACTION_REQUIRED)."
+      human_deploy_signature:
+        kind: "human"
+        overridable: false
+        when: "Explicit human sign-off in chat is required before executing production deployment."
+    to:
+      - stage: "deploy_execute"
+        when: "Human explicitly authorizes deployment and project includes a deploy target."
+      - stage: "end"
+        when: "No deployment is requested or deploy step is disabled for this project."
+
+  deploy_execute:
+    phase: "step-8.5"
+    worker_mode: "inline"
+    description: "Run stack-agnostic deployment preflight, stdin secret hygiene, fail-closed deploy ledger, and live post-deploy gate."
+    skills: ["skills/q-deploy/SKILL.md"]
+    references: ["references/execution-authority.md"]
+    inputs: ["review_md", "human_deploy_signature"]
+    outputs: ["deploy_ledger", "post_deploy_report"]
+    gates:
+      deploy_gate:
+        kind: "mechanical"
+        overridable: true
+        when: "Post-deploy probe checks live health and verifies expected runtime state (VERIFIED/UNREACHABLE/FAILED)."
+    to:
+      - stage: "plan_o_ops"
+        when: "Post-deploy verification detects a live incident requiring reproduction-first remediation."
+      - stage: "end"
+        when: "Deployment is verified or blocked with recorded ledger state."
+
+  plan_f_fast_track:
+    phase: "plan-f"
+    worker_mode: "inline"
+    description: "Surgical fast-track patch (<= 3 files) using reproduction-first verification without opening a full living task log."
+    templates: ["templates/bugfix-template.md"]
+    skills: ["skills/q-adversarial-review/SKILL.md"]
+    inputs: ["user_request", "reproduction_case"]
+    outputs: ["surgical_diff", "terminal_evidence"]
+    gates:
+      fast_track_evidence:
+        kind: "mechanical"
+        overridable: false
+        when: "Reproduction test and targeted verification pass with exit 0."
+      fast_track_review:
+        kind: "isolated_review"
+        overridable: true
+        when: "Isolated review applies unless review_policy is skip_fast_track or gate is disabled."
+    to:
+      - stage: "context_onboarding"
+        when: "Change exceeds fast-track scope or fails the Resume Test and must escalate to Plan B."
+      - stage: "end"
+        when: "Fast-track patch is verified and approved."
+
+  plan_c_audit:
+    phase: "plan-c"
+    worker_mode: "isolated_subagent"
+    description: "Read-only forensic CAB-RP 2.0 audit across parallel waves with deterministic manifest validation, zero-LLM aggregation, and AUDIT_REGISTER.md."
+    prompt: "workflows/plan-c-audit.md"
+    skills: ["skills/q-audit-readonly/SKILL.md", "skills/q-session-wrap/SKILL.md"]
+    tools: ["tools/q-audit-validator/validate_audit.py", "tools/q-audit-aggregator/generate_report.py", "tools/q-audit-runner/run_audit.py"]
+    references: ["references/audit-manifest.yml", "references/constrained-hosts.md"]
+    inputs: ["target_repo", "audit_level", "audit_register"]
+    outputs: ["audit_items", "audit_report", "remediation_plan", "updated_audit_register"]
+    gates:
+      audit_manifest_c3:
+        kind: "mechanical"
+        overridable: false
+        when: "validate_audit.py --mode manifest must exit 0 before deterministic aggregation in C4."
+    to:
+      - stage: "end"
+        when: "Reports are generated deterministically and AUDIT_REGISTER.md is updated in C5."
+
+  plan_o_ops:
+    phase: "step-9"
+    worker_mode: "inline"
+    description: "Production incident bridge: ingest telemetry and require a failing RED reproduction test before authorizing any fix."
+    prompt: "prompts/P10_ops_to_odd.md"
+    skills: ["skills/q-fuzz/SKILL.md"]
+    inputs: ["incident_telemetry", "error_logs"]
+    outputs: ["red_reproduction_test", "incident_brief"]
+    gates:
+      reproduction_red:
+        kind: "mechanical"
+        overridable: false
+        when: "A reproduction test must fail deterministically (RED_FAIL) before entering fix implementation."
+    to:
+      - stage: "vertical_slice_apply"
+        when: "Fix spans > 3 files or touches architecture/DDL/auth."
+      - stage: "plan_f_fast_track"
+        when: "Fix is surgical (<= 3 files) and low-risk."

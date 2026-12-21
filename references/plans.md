@@ -9,6 +9,13 @@ La bitácora activa gobierna alcance, estado y aceptación; informes y variantes
 separadas enlazan evidencia sin duplicar estados. Se conservan OpenSpec y A-L
 cuando se invocan explícitamente, identificando su documento de alcance en la bitácora.
 
+El grafo legible por máquina de estos planes vive en [`workflows/blueprint.yaml`](../workflows/blueprint.yaml)
+(validado por [`schemas/blueprint.schema.json`](../schemas/blueprint.schema.json) y
+`python3 tools/q-drift/q_drift.py --check-blueprint`). Cada proyecto puede personalizar
+`workflow.autonomy`, `workflow.merge_policy`, `workflow.review_policy` y
+`workflow.gate_overrides` en `.q-agent.json` sin editar el core; las compuertas marcadas
+con `overridable: false` no pueden desactivarse.
+
 ---
 
 ## 🏛️ Matriz de Planes y Pipeline ODD

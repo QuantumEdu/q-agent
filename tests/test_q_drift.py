@@ -171,6 +171,27 @@ class TestQDriftCLI(unittest.TestCase):
             }
             self.assertEqual(refs, {"host.bogus_flag", "project_rules.unknown_key"})
 
+    def test_check_schema_validates_workflow_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = build_tree(tmp, [
+                "Valid: `workflow.autonomy`, `workflow.merge_policy`, `workflow.review_policy`, `workflow.gate_overrides`.",
+                "Invalid: `workflow.bogus_policy`.",
+            ])
+            (base / "templates").mkdir(parents=True, exist_ok=True)
+            (base / "templates" / "q-agent.json").write_text(
+                (ROOT_DIR / "templates" / "q-agent.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            schema_proc = run_cli("--root", tmp, "--check-schema", "--json")
+            self.assertEqual(schema_proc.returncode, 2)
+            report = json.loads(schema_proc.stdout)
+            refs = {
+                f["reference"]
+                for f in report["findings"]
+                if f["kind"] == "unknown-schema-key"
+            }
+            self.assertEqual(refs, {"workflow.bogus_policy"})
+
     def test_check_product_is_opt_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = build_tree(tmp, ["See `README.md`."], extra_files=["README.md"])

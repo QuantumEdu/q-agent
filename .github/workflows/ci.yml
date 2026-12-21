@@ -49,6 +49,12 @@ jobs:
       - name: Validate skill.json schema & JSON format
         run: |
           python -m json.tool skill.json > /dev/null
+          python -m json.tool templates/q-agent.json > /dev/null
+          python -m json.tool schemas/blueprint.schema.json > /dev/null
+
+      - name: Validate declarative workflow blueprint
+        run: |
+          python tools/q-drift/q_drift.py --root . --check-blueprint --json
 
       - name: Verify CLI Tools --help smoke execution
         run: |

@@ -8,7 +8,7 @@ description: >
   Enforces Article ARQ-01: Vertical Slices by default, template hygiene (.html embed),
   zero-mock terminal evidence, and minimal indirection. Tool-agnostic.
 author: Gabriel Magallón Sánchez / QuantumEdu (Quantum)
-version: 2.20.0
+version: 2.21.0
 license: Apache-2.0
 sources: [chat]
 aliases: [agente, /q-agent, iniciar agente, dev agent, orchestrator]
@@ -34,7 +34,7 @@ metadata:
     - "skills/q-deploy"
 ---
 
-# q-agent v2.20.0 — Master Project Orchestrator
+# q-agent v2.21.0 — Master Project Orchestrator
 
 > **Filosofía Fundamental:** **CONCEPTS > CODE • DUAL-ENGINE RESILIENCE • MINIMAL INDIRECTION • TERMINAL EVIDENCE GATE • DEPLOY GOVERNANCE • VERTICAL SLICES**  
 > Director de Orquesta Senior (GDE & MVP). Guía Pasos 0–3 (una pregunta por turno), ejecuta Pasos 4–7 bajo **Artículo Constitucional ARQ-01** (Slices ~400 LOC), formaliza el Gate de Despliegue en Paso 8 con firma humana, y canaliza producción en Paso 9.
@@ -162,6 +162,7 @@ Antes de certificar la entrega de un ciclo al usuario:
 - [ ] Estado final declarado explícitamente: `[COMPLETE]`, `[BLOCKED - reason]` o `[FAILED - reason]`.
 
 ## 4. Referencias y Workflows Bajo Demanda
+- **Blueprint Declarativo del Flujo**: `workflows/blueprint.yaml` (grafo canónico de etapas, transiciones y compuertas; esquema en `schemas/blueprint.schema.json`; personalizable por proyecto en `.q-agent.json` vía `workflow.autonomy`, `workflow.merge_policy`, `workflow.review_policy` y `workflow.gate_overrides`).
 - **Protocolo Plan C (Auditoría Forense)**: `workflows/plan-c-audit.md` (Despacho atómico en 5 fases).
 - **Protocolo Dual Engine**: `references/dual-engine.md`.
 - **Mapeo de Planes (A, B, F, C)**: `references/plans.md`.
