@@ -312,6 +312,24 @@ class TestSkillIntegrity(unittest.TestCase):
         self.assertEqual(config["host"]["mirror_stale_minutes"], 90)
         self.assertIsNone(config["project_rules"]["path"])
 
+    def test_declarative_blueprint_and_workflow_config_defaults(self):
+        bp_path = ROOT_DIR / "workflows" / "blueprint.yaml"
+        schema_path = ROOT_DIR / "schemas" / "blueprint.schema.json"
+        self.assertTrue(bp_path.is_file(), "workflows/blueprint.yaml must exist")
+        self.assertTrue(schema_path.is_file(), "schemas/blueprint.schema.json must exist")
+
+        skill_md = (ROOT_DIR / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("workflows/blueprint.yaml", skill_md)
+        self.assertIn("schemas/blueprint.schema.json", skill_md)
+
+        config = json.loads((ROOT_DIR / "templates" / "q-agent.json").read_text(encoding="utf-8"))
+        wf = config["workflow"]
+        self.assertEqual(wf["blueprint"], "workflows/blueprint.yaml")
+        self.assertEqual(wf["autonomy"], "escalate_tradeoffs")
+        self.assertEqual(wf["merge_policy"], "human_only")
+        self.assertEqual(wf["review_policy"], "always_adversarial")
+        self.assertEqual(wf["gate_overrides"], {})
+
 
 if __name__ == "__main__":
     unittest.main()

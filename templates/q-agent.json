@@ -68,6 +68,14 @@
     "path": null,
     "notes": "Project rules file that outranks the skill's defaults (e.g. AGENTS.md). See references/constrained-hosts.md section 1."
   },
+  "workflow": {
+    "blueprint": "workflows/blueprint.yaml",
+    "autonomy": "escalate_tradeoffs",
+    "merge_policy": "human_only",
+    "review_policy": "always_adversarial",
+    "gate_overrides": {},
+    "notes": "Declarative workflow customization without editing q-agent core. autonomy: always_ask | escalate_tradeoffs | decide_routine; merge_policy: human_only | user_authorized; review_policy: always_adversarial | skip_fast_track; gate_overrides: map of overridable gate_id -> enabled|disabled (gates with overridable: false in workflows/blueprint.yaml cannot be disabled)."
+  },
   "context_retrieval": {
     "mode": "on-demand",
     "project_id": null,

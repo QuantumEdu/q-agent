@@ -30,6 +30,12 @@ import re
 import sys
 from pathlib import Path
 
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from blueprint_checks import check_blueprint  # noqa: E402
+
 # A token counts as a "referenced path" when it looks like a repo-relative
 # file path: it has a known top-level directory, or a file extension.
 KNOWN_TOP_DIRS = (
@@ -139,6 +145,7 @@ SCHEMA_TOP_SECTIONS = (
     "observability",
     "host",
     "project_rules",
+    "workflow",
     "context_retrieval",
     "integrations",
     "audit",
@@ -437,6 +444,9 @@ def run_drift(
     check_schema: bool = False,
     schema_path: Path | None = None,
     check_product: bool = False,
+    check_blueprint_graph: bool = False,
+    blueprint_path: Path | None = None,
+    config_path: Path | None = None,
 ):
     """Run the drift check. Returns the report dict."""
     root = Path(root).resolve()
@@ -448,7 +458,7 @@ def run_drift(
                 "error": str(exc), "exit_code": 1}
     findings = []
     references_checked = 0
-    if not docs and not check_product:
+    if not docs and not check_product and not check_blueprint_graph:
         return {"tool": "q-drift", "root": str(root), "docs_checked": [],
                 "references_checked": 0, "findings": [],
                 "error": "no design documents found (expected BLUEPRINT.md "
@@ -465,6 +475,8 @@ def run_drift(
             findings.extend(check_schema_sync(doc, root, schema_path=schema_path))
     if check_product:
         findings.extend(check_product_drift(root, docs))
+    if check_blueprint_graph:
+        findings.extend(check_blueprint(root, blueprint_path=blueprint_path, config_path=config_path))
     return {
         "tool": "q-drift",
         "root": str(root),
@@ -492,11 +504,19 @@ def main(argv=None):
                         help="Optional path to q-agent.json schema template for --check-schema")
     parser.add_argument("--check-product", action="store_true",
                         help="Also check product/legal drift, escape hatches, and robots/sitemap contradictions")
+    parser.add_argument("--check-blueprint", action="store_true",
+                        help="Validate declarative workflows/blueprint.yaml graph, refs, and workflow config overrides")
+    parser.add_argument("--blueprint", default=None,
+                        help="Optional path to blueprint YAML for --check-blueprint")
+    parser.add_argument("--config", default=None,
+                        help="Optional path to .q-agent.json for --check-blueprint workflow validation")
     parser.add_argument("--json", action="store_true",
                         help="Output machine-readable JSON")
     args = parser.parse_args(argv)
 
     schema_path = Path(args.schema) if args.schema else None
+    blueprint_path = Path(args.blueprint) if args.blueprint else None
+    config_path = Path(args.config) if args.config else None
     report = run_drift(
         args.root,
         args.docs,
@@ -504,6 +524,9 @@ def main(argv=None):
         check_schema=args.check_schema,
         schema_path=schema_path,
         check_product=args.check_product,
+        check_blueprint_graph=args.check_blueprint,
+        blueprint_path=blueprint_path,
+        config_path=config_path,
     )
     if "error" in report:
         print(f"Error: {report['error']}", file=sys.stderr)

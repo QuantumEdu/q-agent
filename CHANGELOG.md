@@ -8,6 +8,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `workflows/blueprint.yaml` and `schemas/blueprint.schema.json`: declarative YAML workflow graph covering Plans A, B, F, C, and O (12 stages, inputs/outputs, `worker_mode`, conditional `to`/`when` transitions, policies, and overridable vs mandatory gates).
+- `templates/q-agent.json`: optional `workflow` section (`blueprint`, `autonomy`, `merge_policy`, `review_policy`, `gate_overrides`) for per-project customization without editing q-agent core.
+- `tools/q-drift/blueprint_checks.py` and `q-drift --check-blueprint` (`--blueprint`, `--config`): zero-dependency stdlib YAML parser and graph/path/override validator (blocks disabling `overridable: false` gates).
 - `references/constrained-hosts.md`: rules for hosts that cannot run the project's commands (`PENDING-HANDOFF` and `SANDBOX` / `TARGET` / `REAL` evidence), status read from copies (`MIRROR` with a stale limit), a project rules file that outranks the skill's defaults, a decision check before asking the user (`DECIDED` / `FIXED` / `ANSWERED-NOT-DONE` / `OPEN`), an audit register that skips unchanged subjects, and a timezone setting for logs.
 - `templates/q-agent.json`: `observability.timezone`, `host.execution`, `host.mirror_stale_minutes` and `project_rules.path` (all optional; defaults keep current behavior).
 
