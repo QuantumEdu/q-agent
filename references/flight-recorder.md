@@ -39,7 +39,7 @@ The legacy bracketed format remains readable (Z denotes UTC):
 |---|---|---|
 | `[PREFLIGHT]` | Verification of runtime prerequisites (`gh auth status`, `git status`) | `OK`, `FAIL` |
 | `[BOUNDARY]` | Path boundary verification (`<SKILL_ROOT>` vs `<PROJECT_ROOT>`) | `RESOLVED`, `WARN` |
-| `[CONFIG]` | Declarative configuration discovery (`.q-agent.json`) | `LOADED`, `DEFAULT` |
+| `[CONFIG]` | Declarative configuration discovery (`.q-agent.json`) | `LOADED`, `DEFAULT`, `OVERRIDE` |
 | `[ROUTING]` | Decision on runtime executor, Tier 1 model, Tier 2 model | `ASSIGNED` |
 | `[SKILL_CALL]` | Invocation of auxiliary sub-skills (`q-deliberate`, `q-ci-fixer`, etc.) | `INVOKED`, `COMPLETED`, `FAIL` |
 | `[GATE]` | Human-in-the-loop checkpoints (Step 0, Step 3, Scope gate, Tradeoffs) | `PENDING`, `APPROVED`, `REJECTED` |
@@ -48,10 +48,11 @@ The legacy bracketed format remains readable (Z denotes UTC):
 | `[ERROR]` | File not found, permission error, command failure | `BLOCKED`, `RECOVERED` |
 | `[MERGE]` | Branch integration completed | `OK`, `CONFLICT` |
 | `[WORKTREE]` | Isolated git worktree lifecycle | `CREATED`, `REMOVED` |
-| `[REPRODUCTION]` | Red-phase reproduction test verification (SWE-agent pattern) | `RED_FAIL`, `GREEN_PASS` |
+| `[REPRODUCTION]` | Red-phase reproduction test verification (SWE-agent pattern) | `RED_FAIL`, `GREEN_PASS`, `PENDING-HANDOFF` |
 | `[AST_INDEX]` | AST skeleton extraction / context pruning | `EXTRACTED`, `CACHED` |
 | `[ROLLBACK]` | Recoverable withdrawal of a failed attempt with proven ownership and a verified stash commit identity; preserve user changes when ownership is unknown | `STASHED`, `NOT-EXECUTED`, `ABORTED` |
 | `[GITHUB_SYNC]` | Issues or PRs registered via GitHub CLI | `CREATED`, `SKIPPED` |
+| `[AUDIT]` | Incremental Plan C audit register decisions | `SKIPPED-UNCHANGED` |
 
 ---
 

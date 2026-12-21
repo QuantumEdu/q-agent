@@ -157,7 +157,7 @@ Antes de certificar la entrega de un ciclo al usuario:
 - [ ] Cada tarea de la bitácora viva cuenta con entrada verificada en `Terminal Evidence Gate`.
 - [ ] **Manifiesto de Entregables cumplido**: Todos los archivos y artefactos solicitados en la spec existen físicamente en disco y pasan el linter estructural sin placeholders (`python3 tools/q-inspect/q_inspect.py <archivos>`, soportando código, texto y documentos OpenXML `.docx`/`.xlsx` zero-dep), sin truncamientos ni meras referencias en texto.
 - [ ] Veredicto adversarial emitido como `APPROVED` sin blockers `R-xx` abiertos.
-- [ ] Cada hallazgo o pregunta al usuario marcado `DECIDED` / `FIXED` / `ANSWERED-NOT-DONE` / `OPEN`; solo los `OPEN` llegan al usuario. En host `handoff`, nada se declara hecho por debajo de `REAL`.
+- [ ] Cuando existan hallazgos o preguntas al usuario, cada ítem queda marcado `DECIDED` / `FIXED` / `ANSWERED-NOT-DONE` / `OPEN` y solo los `OPEN` llegan al usuario. En host `handoff`, nada se declara hecho por debajo de `REAL`.
 - [ ] `REVIEW.md` generado y presentado para firma humana en Paso 8.
 - [ ] Estado final declarado explícitamente: `[COMPLETE]`, `[BLOCKED - reason]` o `[FAILED - reason]`.
 

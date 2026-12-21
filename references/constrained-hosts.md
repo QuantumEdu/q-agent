@@ -82,6 +82,12 @@ Plan C keeps one line per subject audited in `audit/AUDIT_REGISTER.md`:
 - Read it first and update it last.
 - A subject whose change marker is unchanged and has no open finding is skipped:
   `[AUDIT] [SKIPPED-UNCHANGED] <subject>`.
+- **Compatibility with Phase C3 (`validate_audit.py --mode manifest`)**: skipping an
+  unchanged item applies only when its prior `audit/A{ID}-{slug}.md` file remains
+  present and valid on disk (incremental re-audit) or when skipping unchanged
+  sub-modules/files inside an item's scope. On a clean audit without prior
+  `audit/A{ID}-*.md` files, no active manifest item may be skipped because Phase C3
+  remains a hard blocking gate.
 - A changed subject is audited for what changed, plus its open findings.
 - A finding the user closed or deferred is not raised again unless its subject changed.
 - A finding proven wrong is marked `WRONG` with the reason, never deleted, and returns

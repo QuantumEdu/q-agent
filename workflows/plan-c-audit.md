@@ -20,7 +20,7 @@ Este workflow se ejecuta cuando el usuario selecciona **Plan C (Audit)** en el P
 ## 🔄 PIPELINE OBLIGATORIO DE ATOMIC DISPATCH (5 Fases Secuenciales):
 
 ### Fase C1: Descubrimiento y Constitución Base
-0. Leer `audit/AUDIT_REGISTER.md` si existe: omitir sujetos sin cambios y sin hallazgos abiertos (`[AUDIT] [SKIPPED-UNCHANGED]`), auditar solo lo cambiado y no reabrir hallazgos cerrados o diferidos por el usuario sin cambio en su sujeto (`references/constrained-hosts.md` §5). Al cerrar la auditoría, actualizar el registro.
+0. Leer `audit/AUDIT_REGISTER.md` si existe: omitir sujetos sin cambios y sin hallazgos abiertos (`[AUDIT] [SKIPPED-UNCHANGED]`) solo cuando sus artefactos previos `audit/A{ID}-{slug}.md` permanezcan vigentes y válidos en disco (auditoría incremental) o al omitir sub-módulos sin cambios dentro del alcance de un ítem; en una auditoría limpia sin `audit/A{ID}-*.md` previos no se omite ningún ítem activo porque la compuerta Fase C3 (`validate_audit.py --mode manifest`) sigue siendo obligatoria. Auditar solo lo cambiado y no reabrir hallazgos cerrados o diferidos por el usuario sin cambio en su sujeto (`references/constrained-hosts.md` §5).
 1. Crear la rama de auditoría aislada: `git checkout -b audit/$(date +%Y%m%d)-<nombre-proyecto>`.
 2. Verificar o inicializar `CONSTITUTION.md` en la raíz (usando `templates/CONSTITUTION.md` con el Artículo Constitucional ARQ-01).
 3. Ejecutar `prompts/P01_auditoria_mab_pc.md` para producir el mapa estructural base `BLUEPRINT.md`.
@@ -71,3 +71,4 @@ Este script en Python ensambla deterministamente sin consumir tokens del LLM:
 2. Mostrar tabla de Gaps detectados con severidades.
 3. Proporcionar enlaces a los archivos en `audit/`.
 4. Invocar `skills/q-session-wrap` for local-first audit persistence; external stores remain optional.
+5. Actualizar `audit/AUDIT_REGISTER.md` con los sujetos auditados, sus marcadores de cambio y los hallazgos abiertos restantes (`references/constrained-hosts.md` §5).

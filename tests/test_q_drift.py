@@ -150,6 +150,27 @@ class TestQDriftCLI(unittest.TestCase):
             self.assertEqual(report["findings"][0]["kind"], "unknown-schema-key")
             self.assertEqual(report["findings"][0]["reference"], "merge_gate.nonexistent_knob")
 
+    def test_check_schema_validates_host_and_project_rules_sections(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = build_tree(tmp, [
+                "Valid: `host.execution`, `host.mirror_stale_minutes`, `project_rules.path`, `observability.timezone`.",
+                "Invalid: `host.bogus_flag`, `project_rules.unknown_key`.",
+            ])
+            (base / "templates").mkdir(parents=True, exist_ok=True)
+            (base / "templates" / "q-agent.json").write_text(
+                (ROOT_DIR / "templates" / "q-agent.json").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            schema_proc = run_cli("--root", tmp, "--check-schema", "--json")
+            self.assertEqual(schema_proc.returncode, 2)
+            report = json.loads(schema_proc.stdout)
+            refs = {
+                f["reference"]
+                for f in report["findings"]
+                if f["kind"] == "unknown-schema-key"
+            }
+            self.assertEqual(refs, {"host.bogus_flag", "project_rules.unknown_key"})
+
     def test_check_product_is_opt_in(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = build_tree(tmp, ["See `README.md`."], extra_files=["README.md"])

@@ -137,6 +137,8 @@ SCHEMA_TOP_SECTIONS = (
     "merge_gate",
     "models",
     "observability",
+    "host",
+    "project_rules",
     "context_retrieval",
     "integrations",
     "audit",

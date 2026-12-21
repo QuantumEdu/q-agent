@@ -12,7 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `templates/q-agent.json`: `observability.timezone`, `host.execution`, `host.mirror_stale_minutes` and `project_rules.path` (all optional; defaults keep current behavior).
 
 ### Changed
-- `SKILL.md` Paso 1 and the Completion Gate reference the new checks; `workflows/plan-c-audit.md` C1 reads and updates `audit/AUDIT_REGISTER.md`; `references/flight-recorder.md` documents the timezone, `MIRROR` and `PENDING-HANDOFF`.
+- `SKILL.md` Paso 1 and the Completion Gate reference the new checks; `workflows/plan-c-audit.md` C1/C5 align `audit/AUDIT_REGISTER.md` with the Phase C3 manifest gate; `references/flight-recorder.md` documents the timezone, `MIRROR`, `PENDING-HANDOFF`, `OVERRIDE` and `[AUDIT]`; `tools/q-drift/q_drift.py` `--check-schema` now validates `host` and `project_rules`.
 
 ## [2.20.0] - 2026-12-07
 
