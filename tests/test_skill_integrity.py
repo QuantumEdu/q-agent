@@ -274,6 +274,44 @@ class TestSkillIntegrity(unittest.TestCase):
         self.assertIn("OWASP Top 10:2025", audit_skill)
         self.assertIn("references/product-readiness.md", audit_skill)
 
+    def test_constrained_hosts_reference_and_template_defaults(self):
+        ref_path = ROOT_DIR / "references" / "constrained-hosts.md"
+        self.assertTrue(ref_path.is_file(), "references/constrained-hosts.md must exist")
+        ref_content = ref_path.read_text(encoding="utf-8")
+        for term in (
+            "project_rules.path",
+            "PENDING-HANDOFF",
+            "MIRROR",
+            "AUDIT_REGISTER.md",
+            "observability.timezone",
+            "DECIDED",
+            "ANSWERED-NOT-DONE",
+            "SKIPPED-UNCHANGED",
+            "validate_audit.py",
+        ):
+            self.assertIn(term, ref_content)
+
+        skill_md = (ROOT_DIR / "SKILL.md").read_text(encoding="utf-8")
+        for term in ("references/constrained-hosts.md", "PENDING-HANDOFF", "REAL"):
+            self.assertIn(term, skill_md)
+
+        plan_c = (ROOT_DIR / "workflows" / "plan-c-audit.md").read_text(encoding="utf-8")
+        self.assertIn("audit/AUDIT_REGISTER.md", plan_c)
+        self.assertIn("references/constrained-hosts.md", plan_c)
+        self.assertIn("Fase C5:", plan_c)
+        c5_section = plan_c.split("### Fase C5:", 1)[1]
+        self.assertIn("audit/AUDIT_REGISTER.md", c5_section)
+
+        recorder = (ROOT_DIR / "references" / "flight-recorder.md").read_text(encoding="utf-8")
+        for term in ("observability.timezone", "MIRROR", "PENDING-HANDOFF", "OVERRIDE", "[AUDIT]"):
+            self.assertIn(term, recorder)
+
+        config = json.loads((ROOT_DIR / "templates" / "q-agent.json").read_text(encoding="utf-8"))
+        self.assertIsNone(config["observability"]["timezone"])
+        self.assertEqual(config["host"]["execution"], "local")
+        self.assertEqual(config["host"]["mirror_stale_minutes"], 90)
+        self.assertIsNone(config["project_rules"]["path"])
+
 
 if __name__ == "__main__":
     unittest.main()

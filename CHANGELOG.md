@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `references/constrained-hosts.md`: rules for hosts that cannot run the project's commands (`PENDING-HANDOFF` and `SANDBOX` / `TARGET` / `REAL` evidence), status read from copies (`MIRROR` with a stale limit), a project rules file that outranks the skill's defaults, a decision check before asking the user (`DECIDED` / `FIXED` / `ANSWERED-NOT-DONE` / `OPEN`), an audit register that skips unchanged subjects, and a timezone setting for logs.
+- `templates/q-agent.json`: `observability.timezone`, `host.execution`, `host.mirror_stale_minutes` and `project_rules.path` (all optional; defaults keep current behavior).
+
+### Changed
+- `SKILL.md` Paso 1 and the Completion Gate reference the new checks; `workflows/plan-c-audit.md` C1/C5 align `audit/AUDIT_REGISTER.md` with the Phase C3 manifest gate; `references/flight-recorder.md` documents the timezone, `MIRROR`, `PENDING-HANDOFF`, `OVERRIDE` and `[AUDIT]`; `tools/q-drift/q_drift.py` `--check-schema` now validates `host` and `project_rules`.
+
 ## [2.20.0] - 2026-12-07
 
 ### Added
