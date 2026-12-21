@@ -75,6 +75,10 @@ El proyecto **`q-agent`** ha sido concebido, diseñado y orquestado por **Gabrie
    - **Autor / Referente:** Leon van Zyl (`leonvanzyl/skills`, https://github.com/leonvanzyl/skills).
    - **Contribución:** Inspiración conceptual en la disciplina operativa de despliegue (precedencia de `--help`, secretos vía `stdin` sin saltos de línea, ledger incremental fail-closed, verificación post-deploy en tres estados), honestidad legal/cookies y visibilidad operativa (`/settings/system`), lente de seguridad OWASP 2025 por ruta explotable + detección de drift de producto, y el arnés visual render-and-look (`optics.py` / `preview.mjs`) adaptado en `q-graphic-design`.
    - **Implementación:** Todos los módulos en `q-agent` (`skills/q-deploy/`, `references/product-readiness.md`, `tools/q-drift/q_drift.py --check-product`) fueron diseñados e implementados de forma independiente, agnóstica al stack y sin dependencias externas.
+12. **Blueprints Declarativos YAML y Políticas de Workflow (ideas adaptadas, no código):**
+   - **Autor / Referente:** Warp — Open Factory Spec (MIT, https://github.com/warpdotdev/open-factory-spec) y Factory Components (https://github.com/warpdotdev/factory-components).
+   - **Contribución:** Inspiración conceptual en la representación declarativa de flujos de agentes mediante grafos de etapas, transiciones condicionales, políticas cerradas por opción (`autonomy`, `merge_policy`, `review_policy`) y sobreescritura acotada de compuertas (`gate_overrides`).
+   - **Implementación:** `workflows/blueprint.yaml`, `schemas/blueprint.schema.json`, la sección `workflow` de `templates/q-agent.json`, el parser YAML stdlib zero-dependency y el validador mecánico `q-drift --check-blueprint` (`tools/q-drift/blueprint_checks.py`) fueron diseñados e implementados de forma independiente para `q-agent`, manteniendo las compuertas deterministas y la revisión adversaria aislada sin dependencias externas ni servicios cloud.
 
 ---
 
